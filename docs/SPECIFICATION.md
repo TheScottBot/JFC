@@ -7,7 +7,8 @@ Section 13 holds every change since. It replaces what it names.
 
 ## Applying the datum
 
-- **Datum:** engineering datum version 2, 20 September 2026.
+- **Datum:** [engineering datum](https://github.com/punkdev-fyi/datum) version 3.1,
+  1 January 2027. Its rules apply here and are not repeated.
 - **Optional modules:** none. Module A does not apply because Kotlin is memory
   safe. Module B does not apply because this is one product.
 - **Beyond the datum:** the rules for reading the screen in section 4, and the
@@ -456,13 +457,8 @@ reserved for fiction, such as the one in section 5.1, serve as invalid ones.
 
 ## 13. Changes since version 2
 
-### 13.1 Datum, and how to read this section
+### 13.1 How to read this section
 
-Replaces the version in "Applying the datum".
-
-- **Datum:** [engineering datum](https://github.com/punkdev-fyi/datum) version 3.1,
-  1 January 2027. The optional modules, what goes beyond the datum and the
-  identifiers are unchanged.
 - Sections 1 to 12 stay as they were written. An addition names what it replaces.
 - The library versions in section 8 and the code in section 7 are implementation
   details, so they are no longer part of the contract. The rules in both sections
@@ -476,8 +472,8 @@ All additions are dated 1 January 2027.
 | Phase | State |
 |---|---|
 | CP0, CP1 | Built |
-| CP2, CP3 | Built. Their author gates are open |
-| CP4, CP5 | Not built. What only they describe is not yet expected of the software |
+| CP2, CP3, CP4 | Built. Their author gates are open |
+| CP5 | Not built. What only it describes is not yet expected of the software |
 
 ### 13.2 Permission and assistant
 

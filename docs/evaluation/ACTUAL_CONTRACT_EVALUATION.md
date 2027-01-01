@@ -312,6 +312,65 @@ Not cleared. Only the author can say that the copy preview hides sensitive resul
 - Messages with real codes, which vary more than the invented ones.
 - Copy previews made by other phone makers, and any Android version but 17.
 
+## CP4: prices, links and the extra ways in
+
+Done on 1 January 2027, on the same phone as CP2. Started while the author gates of CP2 and CP3 were still open, at the
+author's request.
+
+### Assumptions
+
+| Assumption | Result |
+|---|---|
+| Android and desktop Java agree on decimal marks | For 2,777 of the 2,784 places and currencies both know. They differ for English in Colombia, Estonia, Georgia, Latvia, Lithuania and Ukraine, and for Romansh. Tests use none of those. JFC follows the phone |
+| Every ClearURLs pattern works on Android | It does. All 1,098 compile, and on 14 links each gave the same matches on the phone as on the desktop |
+| Replacing selected text works in Chrome | It does not, in Chrome 159. A test app that answered at once with no window was ignored too. It works in an ordinary Android text box |
+
+### Copied file: ClearURLs rules
+
+| Asked by the datum | Answer |
+|---|---|
+| What it provides | The tracking parameters, exceptions and redirects of 206 providers |
+| Licence | LGPL 3.0, whose text is beside it in the repository and in the app |
+| Integrity | An exact copy. The build checks both digests, and the check of the built app compares them again |
+| Size | 106,504 bytes before compression. The shrunk app went from 476,800 to 538,424 bytes with all of CP4 |
+| Security | Only data. Its patterns run on untrusted text, which is limited to 10,000 characters, a host of 253 and a name of 200 |
+
+### Compared with ClearURLs
+
+Its own code was run over 2,044 links made from every pattern in the file, and 2,012 came out the same. Of the other 32,
+31 are on sites it blocks, where it removes everything and JFC only cleans. The last redirects to a host named `a=`.
+
+On purpose, JFC differs in three more ways. It keeps a bare anchor, undoes only the encoding that a redirect added, and
+takes a target with no scheme as `https`.
+
+### Found on the way
+
+- **Reading the JSON** needed a small reader, because Java has none and Android's is not available to the `cleaning`
+  module. It refuses whatever the file does not use.
+- **What the swipe and the other ways in share** moved out of `SwipeSession` into `PanelPresenter`.
+
+### Reproduction report
+
+| | |
+|---|---|
+| Command | `./build.sh`, then `sh test/phone.sh` with the debug app installed and set as the assistant |
+| Toolchain | Kotlin 2.5.0, otherwise as in CP2 |
+| Tests | 374 passed, none skipped: 326 for cleaning and 48 for the app. 38 checks of the built app passed |
+| On the phone | 52 of 52 passed. The shrunk app then cleaned a redirect link and a price, and showed the list of places |
+| Warnings | None. Warnings and lint findings are errors |
+| Planted faults | 20 of 20 caught, two of them only after their tests were strengthened |
+| Fuzz run | 5,000 texts on every run. 120,000 once, with nothing found |
+
+### Author gate
+
+Not cleared. It needs a price copied from a real German site, and each extra way in tried once.
+
+### Not checked
+
+- The tile itself. What it opens is checked.
+- Sharing from other apps. The request they send is checked.
+- Selections in other browsers, and any Android version but 17.
+
 ## Kotlin 2.5.0
 
 Done on 1 January 2027, in place of 2.2.10. Versions before 2.4.20 can run code from a tampered build cache

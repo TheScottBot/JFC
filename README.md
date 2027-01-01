@@ -41,12 +41,29 @@ From the clipboard it cleans more kinds:
 | A sort code, `12-34-56` | `123456` |
 | A message, `Your code is 123456.` | `123456` |
 | An email address, `Person <person@example.com>` | `person@example.com` |
+| A price, `£1,234.50` | `1234.50`, or `1234,50` where that is how prices are written |
+| A link, `https://example.com/?utm_source=x` | `https://example.com/` |
 
 Each kind has its own settings, and can be cleaned at once, asked about or left
 alone. Where a text could be two things, such as a sort code that could be a date,
-JFC asks.
+JFC asks. A price such as `1.234 €` is one of those: it can be a thousand or just over
+one.
 
-Prices and links are planned.
+Links lose their tracking with the [ClearURLs](https://github.com/ClearURLs/Rules)
+rules, which are built in. Referral tags stay, and nothing is looked up online.
+
+## Without the corner swipe
+
+These work whichever assistant you use:
+
+| From | How |
+|---|---|
+| Quick Settings | Edit the tiles and add **Clean clipboard** |
+| Any app's share button | Share text to **Clean with JFC** |
+| Selected text | Choose **Clean with JFC** in the menu that appears. In a text box it replaces the selection |
+
+Chrome ignores the replacement, whichever app it comes from, so text typed into a web
+page there stays as it was.
 
 ## Privacy
 
