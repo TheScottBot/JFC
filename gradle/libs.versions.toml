@@ -1,0 +1,14 @@
+[versions]
+junit = "6.1.3"
+# The Kotlin that the Android plugin 9.5.3 brings, so both modules share one compiler.
+kotlin = "2.2.10"
+libphonenumber = "9.0.46"
+
+[libraries]
+junit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }
+junit-jupiter = { module = "org.junit.jupiter:junit-jupiter" }
+junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher" }
+libphonenumber = { module = "com.googlecode.libphonenumber:libphonenumber", version.ref = "libphonenumber" }
+
+[plugins]
+kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }

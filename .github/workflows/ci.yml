@@ -1,0 +1,40 @@
+# Runs on every push and pull request. No job sees a signing key, so none can make a signed release.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      # Actions are pinned to full commit hashes so a moved tag cannot change what runs.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # Full history, for the commit message rules.
+          fetch-depth: 0
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "25"
+      # Also checks the Gradle wrapper jar against Gradle's published checksums.
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          validate-wrappers: true
+          # The default 'enhanced' cache is a proprietary component; 'basic' is the MIT licensed one.
+          cache-provider: basic
+      - name: Run every check
+        run: ./build.sh
+      - name: Test the git hooks
+        run: sh .githooks/tests/test-hooks.sh
+      # A pull request is checked up to its own head, not the merge commit made for it.
+      - name: Check commit messages
+        run: sh .githooks/check-history.sh "${PULL_REQUEST_HEAD:-HEAD}"
+        env:
+          PULL_REQUEST_HEAD: ${{ github.event.pull_request.head.sha }}
