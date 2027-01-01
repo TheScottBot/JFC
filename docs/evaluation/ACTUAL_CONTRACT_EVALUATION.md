@@ -1,7 +1,7 @@
 # Evaluation record
 
 Applies specification version 2 and engineering datum version 2.
-(1 January 2027: now datum version 3. See the end.)
+(1 January 2027: now datum version 3.1. See the end.)
 
 ## CP0: prove the corner swipe
 
@@ -348,3 +348,9 @@ Read on 1 January 2027 from <https://github.com/punkdev-fyi/datum> at commit `4c
 The template was read at its newest commit that day. It still has two faults that are fixed here: a build that fails
 without a word ends `pre-commit` before it gives a reason, and the hook tests accept any failure as a refusal. Both are
 for the template's owner. JFN was noted to have them in CP1.
+
+### Version 3.1
+
+Read on 1 January 2027 at commit `4e84889`. It makes one change: a specification may hold an implementation detail
+where a specific reason means it must, and says why. The commits and digests of the two copied files therefore stay in
+the specification, with their reason.
