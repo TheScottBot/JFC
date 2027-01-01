@@ -4,6 +4,7 @@ package fyi.punkdev.jfc.cleaning
 class PlainTextRecogniser : Recogniser {
     override val kind = KIND
     override val options = choices
+    override val isAlwaysOn = true
 
     override fun recognise(capturedText: NormalisedText, preferences: CleaningPreferences): List<Recognition> {
         val cleanedText = withChoices(capturedText.text, preferences)

@@ -347,6 +347,8 @@ takes a target with no scheme as `https`.
 
 - **Reading the JSON** needed a small reader, because Java has none and Android's is not available to the `cleaning`
   module. It refuses whatever the file does not use.
+- **Links set to Leave alone kept their tracking,** though the specification has that removal always on. Removing
+  brackets could then break the link too. Found by reading the code against the specification, and fixed.
 - **What the swipe and the other ways in share** moved out of `SwipeSession` into `PanelPresenter`.
 
 ### Reproduction report
@@ -355,7 +357,7 @@ takes a target with no scheme as `https`.
 |---|---|
 | Command | `./build.sh`, then `sh test/phone.sh` with the debug app installed and set as the assistant |
 | Toolchain | Kotlin 2.5.0, otherwise as in CP2 |
-| Tests | 374 passed, none skipped: 326 for cleaning and 48 for the app. 38 checks of the built app passed |
+| Tests | 375 passed, none skipped: 327 for cleaning and 48 for the app. 38 checks of the built app passed |
 | On the phone | 52 of 52 passed. The shrunk app then cleaned a redirect link and a price, and showed the list of places |
 | Warnings | None. Warnings and lint findings are errors |
 | Planted faults | 20 of 20 caught, two of them only after their tests were strengthened |

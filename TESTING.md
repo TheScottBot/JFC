@@ -19,7 +19,7 @@ The phone suites replace what is on the clipboard. Each says at its top what it 
 | 5 and 13.4, what gets cleaned | One test class for each recogniser, and `EveryKindTest` |
 | 13.2, permission and assistant | `test/apk.sh`, `test/update.sh` |
 | 5.2, 5.3 and 13.4, prices and links | `PriceRecogniserTest`, `TrackingRulesTest`, `LinkRecogniserTest` |
-| 4 and 13.4, the extra ways in | `SingleTextTest`, `HandedTextTest`, `PanelControllerTest`, `test/phone.sh` |
+| 4 and 13.8, the extra ways in | `SingleTextTest`, `HandedTextTest`, `PanelControllerTest`, `test/phone.sh` |
 | 4.1 and 13.3, what is read from the screen | `CornerSwipeTest`, `EveryKindTest`, `test/phone.sh` |
 | 6.1 and 13.5, panel | `PanelControllerTest`, `FadingClosingTimerTest`, `test/phone.sh` |
 | 13.6, sensitive text | `MaskingTest`, `DisclosureTest`, `EveryKindTest` |

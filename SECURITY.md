@@ -23,12 +23,17 @@ treated as untrusted:
 - It requests one permission, for screen text. It has no internet access. A check
   on the built app fails on any other permission.
 - It reads the screen only on a corner swipe, looks only for phone numbers and one
-  time codes, and lets go of the text when the panel closes. It asks for no screenshot and does not run
-  from the lock screen.
+  time codes, and lets go of the text when the panel closes. It asks for no screenshot
+  and does not run from the lock screen.
+- Links are cleaned with rules inside the app. No link is opened or looked up.
 - Only settings are stored, and Android may back them up. Screen text and copied
   text are never stored.
 - The log holds actions, counts and lengths, never text.
 - Only Android can start its services.
+- Any app can hand it text to clean, by sharing it or from a selection. JFC shows its
+  panel over that app and puts the result on the clipboard, or hands it back where the
+  selection can be edited. It never hands over what was on the clipboard, and no other
+  app can have the clipboard cleaned.
 - Text marked as sensitive stays hidden in the panel, and stays marked when copied
   or put back.
 - Cards, IBANs, sort codes and one time codes are marked as sensitive when copied.

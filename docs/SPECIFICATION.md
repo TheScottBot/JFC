@@ -502,7 +502,7 @@ accepts phone numbers only" in section 7.
 | A result on screen, and a clipboard changed in the last minute that needs cleaning | Offers both, unless they give the same result |
 | Neither on screen | Cleans the clipboard |
 
-- Every other kind is still cleaned from the clipboard only.
+- No other kind is looked for on the screen.
 - A code that stands alone is read together with the text just before it. Emails often
   print a code in bold, which makes it a text of its own.
 - A code on screen that is not certain is passed over, where the clipboard would cause
@@ -525,7 +525,7 @@ Adds to section 5.
 **Every kind**
 
 - A kind found inside longer text on the clipboard is not certain. The whole text,
-  trimmed, is offered beside it.
+  trimmed and with its links cleaned, is offered beside it.
 - Once the whole text is certain to be one thing, other kinds found inside it are
   dropped. The digits of an IBAN are not offered as a card.
 - Formatting alone counts as something to clean.
@@ -573,7 +573,7 @@ Adds to section 5.
 - Invisible characters stay where they change what is seen, as in Persian, Hindi and
   compound emoji.
 
-#### Links
+**Links**
 
 Adds to section 5.3.
 
@@ -585,12 +585,14 @@ Adds to section 5.3.
 - With several links in one text, all are cleaned. Link only gives each once, one per
   line.
 - The plain text settings apply to the text around a link, and never to the link.
+- Leave alone skips only the choice of what to copy. Removing tracking is always on, as
+  section 1 says, so the link is still cleaned and the text around it stays.
 - Punctuation that ends the sentence is not part of a link, and neither is a closing
   bracket that was opened before it.
 - A link explains nothing about the text around it. A phone number beside one still
   causes a question. A one time code message that also holds a link is still a code.
 
-#### Prices
+**Prices**
 
 Adds to section 5.2.
 
@@ -606,23 +608,6 @@ Adds to section 5.2.
 - The panel offers both decimal marks, each with and without the currency.
 - The price locale is a list of places, each with a language, because some places write
   prices differently in each of their languages.
-
-#### The extra ways in
-
-Adds to section 4.
-
-- The tile, the share sheet and text selection show the same panel as the corner swipe,
-  over the app being used. The same settings, closing time and Undo apply.
-- The tile cleans the clipboard only, whatever is on the screen. From the lock screen it
-  waits until the phone is unlocked.
-- Shared text, and selected text that cannot be edited, is copied even when it is clean
-  already, because it is not on the clipboard yet.
-- Selected text that can be edited and is unclear shows the panel, and one tap puts the
-  choice in its place. Clean text stays as it is, and the panel says so.
-- An app that shares no text, such as one sharing a file, gets a message saying so.
-- Other apps see "Clean with JFC", and Quick Settings shows "Clean clipboard".
-- No other app can make JFC change the clipboard without handing it the text.
-- The panel closes when its app goes out of sight.
 
 ### 13.5 Panel
 
@@ -664,6 +649,23 @@ Adds to sections 6.2, 6.3 and 6.4.
   swipe, and the power button.
 - Thyme has one set of colours, which are dark. They are used in both light and dark
   mode.
+
+### 13.8 The extra ways in
+
+Adds to section 4.
+
+- The tile, the share sheet and text selection show the same panel as the corner swipe,
+  over the app being used. The same settings, closing time and Undo apply.
+- The tile cleans the clipboard only, whatever is on the screen. From the lock screen it
+  waits until the phone is unlocked.
+- Shared text, and selected text that cannot be edited, is copied even when it is clean
+  already, because it is not on the clipboard yet.
+- Selected text that can be edited and is unclear shows the panel, and one tap puts the
+  choice in its place. Clean text stays as it is, and the panel says so.
+- An app that shares no text, such as one sharing a file, gets a message saying so.
+- Other apps see "Clean with JFC", and Quick Settings shows "Clean clipboard".
+- No other app can make JFC change the clipboard without handing it the text.
+- The panel closes when its app goes out of sight.
 
 ## Appendix: checked and not checked
 

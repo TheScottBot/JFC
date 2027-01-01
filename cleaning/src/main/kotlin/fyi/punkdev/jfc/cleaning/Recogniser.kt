@@ -29,6 +29,9 @@ interface Recogniser {
     val kind: ContentKind
     val options: List<CleaningOption>
 
+    /** True for the core cleaning. Leaving such a kind alone skips its options, and nothing else. */
+    val isAlwaysOn: Boolean get() = false
+
     fun recognise(capturedText: NormalisedText, preferences: CleaningPreferences): List<Recognition>
 
     /** A sample on which the choices of [option] differ. It also serves this kind's handling option. */

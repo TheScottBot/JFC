@@ -4,6 +4,7 @@ package fyi.punkdev.jfc.cleaning
 class LinkRecogniser(private val rules: TrackingRules = TrackingRules.bundled) : Recogniser {
     override val kind = KIND
     override val options = listOf(content)
+    override val isAlwaysOn = true
 
     override fun recognise(capturedText: NormalisedText, preferences: CleaningPreferences): List<Recognition> {
         val text = capturedText.text.trim()

@@ -66,6 +66,21 @@ class EveryKindTest {
     }
 
     @Test
+    fun `links left alone still lose their tracking, and only their own settings are skipped`() {
+        val preferences = CleaningPreferences(
+            "GB",
+            mapOf(
+                KindHandling.optionFor(LinkRecogniser.KIND) to KindHandling.LEAVE_ALONE.choice,
+                LinkRecogniser.content to LinkRecogniser.LINK_ONLY,
+                PlainTextRecogniser.brackets to PlainTextRecogniser.REMOVE,
+            ),
+        )
+        val outcome = cleaner.clean(ClipboardText("(See) https://example.com/a_(b)?gclid=x"), preferences)
+        assertTrue(outcome is CleaningOutcome.Apply)
+        assertEquals("See https://example.com/a_(b)", outcome.recognitions.single().forms.first().text)
+    }
+
+    @Test
     fun `text with a link is as guarded as a card number beside it`() {
         val text = clean("Card 4111 1111 1111 1111 at https://example.com/").recognitions
             .single { found -> found.kind == LinkRecogniser.KIND }

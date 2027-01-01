@@ -43,12 +43,13 @@ class TextCleaner(private val recognisers: List<Recogniser>, private val fallbac
         }
         val recognitions = recognisers
             .filter { recogniser -> source.accepts(recogniser) }
-            .filter { recogniser -> preferences.handlingOf(recogniser.kind) != KindHandling.LEAVE_ALONE }
+            .filter { recogniser -> recogniser.isAlwaysOn || !isLeftAlone(recogniser, preferences) }
             .flatMap { recogniser ->
+                val ownPreferences = preferencesFor(recogniser, preferences)
                 normalisedTexts.flatMap { text ->
                     // A screen can hold a lot of text, and it has to be let go of when the panel closes.
                     if (Thread.interrupted()) throw InterruptedException()
-                    recogniser.recognise(text, preferences)
+                    recogniser.recognise(text, ownPreferences)
                 }
             }
             .sortedWith(mostCertainFirst)
@@ -98,15 +99,20 @@ class TextCleaner(private val recognisers: List<Recogniser>, private val fallbac
     private fun needsQuestion(recognition: Recognition, preferences: CleaningPreferences): Boolean =
         !recognition.isCertain || preferences.handlingOf(recognition.kind) == KindHandling.ASK_FIRST
 
-    /** Leaving the fallback alone skips its options. What is left is the core cleaning, which is always on. */
+    private fun isLeftAlone(recogniser: Recogniser, preferences: CleaningPreferences): Boolean =
+        preferences.handlingOf(recogniser.kind) == KindHandling.LEAVE_ALONE
+
+    /** Leaving a kind alone skips its options. What is left is the core cleaning, which is always on. */
+    private fun preferencesFor(recogniser: Recogniser, preferences: CleaningPreferences): CleaningPreferences =
+        if (isLeftAlone(recogniser, preferences)) preferences.withDefaultsFor(recogniser.options) else preferences
+
     private fun fallbackRecognitions(
         source: TextSource,
         texts: List<NormalisedText>,
         preferences: CleaningPreferences,
     ): List<Recognition> {
         if (!source.accepts(fallback)) return emptyList()
-        val isLeftAlone = preferences.handlingOf(fallback.kind) == KindHandling.LEAVE_ALONE
-        val fallbackPreferences = if (isLeftAlone) preferences.withDefaultsFor(fallback.options) else preferences
+        val fallbackPreferences = preferencesFor(fallback, preferences)
         return texts.flatMap { text -> fallback.recognise(text, fallbackPreferences) }
     }
 
