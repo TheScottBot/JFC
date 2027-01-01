@@ -212,8 +212,9 @@ Done on 1 January 2027, on a Pixel 10 Pro with Android 17, API 37, build CP4A.26
 - **An extension on screen** causes a question, as it does on the clipboard.
 - **Sensitive text** is hidden completely. Showing the last four characters is for cards and IBANs, in CP3.
 - **Formatting alone** counts as something to clean.
-- **The panel closes** after 2 seconds, chosen by the author on 1 January 2027 in place of 5, or longer where the person has asked Android for more time.
-  A touch starts that again. A screen reader or a keyboard stops it until the next action.
+- **The panel closes** after 3 seconds, fading for the last half second, or later where the person has asked Android
+  for more time. The author chose this on 1 January 2027, after trying 5 seconds and then 2. Where animations are
+  turned off it does not fade. A touch brings it back and starts the time again. A screen reader or a keyboard stops it until the next action.
 - **Settings are backed up** by Android. That setup was seen is not, as a new phone needs it again.
 
 ### Reproduction report
@@ -283,7 +284,7 @@ Its list of internet domain endings is fixed in each version, so an address unde
 |---|---|
 | Command | `./build.sh`, then `sh test/phone.sh` with the debug app installed and set as the assistant |
 | Toolchain | As in CP2 |
-| Tests | 253 passed, none skipped: 215 for cleaning and 38 for the app. 29 checks of the built app passed |
+| Tests | 256 passed, none skipped: 215 for cleaning and 41 for the app. 29 checks of the built app passed |
 | On the phone | 31 of 31 passed |
 | Warnings | None. Warnings and lint findings are errors |
 | Planted faults | 20 of 20 caught, in every new recogniser, the masking and the rules between kinds |

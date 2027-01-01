@@ -1,5 +1,6 @@
 package fyi.punkdev.jfc
 
+import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.content.Context
 import android.view.KeyEvent
@@ -39,12 +40,14 @@ interface PanelActions {
 class PanelView(context: Context, private val actions: PanelActions) : FrameLayout(context) {
     private val views = ThymeViews(context)
     private val wording = Wording(context)
+    private val panel: View
     private val status: TextView
     private val contents: LinearLayout
     private val undo: View
 
     init {
         LayoutInflater.from(context).inflate(R.layout.panel, this)
+        panel = findViewById(R.id.panel)
         status = findViewById(R.id.status)
         contents = findViewById(R.id.contents)
         undo = findViewById(R.id.undo)
@@ -80,6 +83,16 @@ class PanelView(context: Context, private val actions: PanelActions) : FrameLayo
         }
         if (state.status == PanelStatus.CHOOSE) state.readings.forEach(::addReading)
         else state.readings.forEach { reading -> addForms(reading, state.chosenForm) }
+    }
+
+    /** Does nothing where animations are turned off: the panel would be gone at once, yet still take touches. */
+    fun fadeOut(milliseconds: Long) {
+        if (ValueAnimator.areAnimatorsEnabled()) panel.animate().alpha(0f).setDuration(milliseconds).withLayer()
+    }
+
+    fun showFully() {
+        panel.animate().cancel()
+        panel.alpha = 1f
     }
 
     /** Lets go of everything that was read. */

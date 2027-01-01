@@ -41,15 +41,17 @@ class SwipeSession(context: Context) : VoiceInteractionSession(context), PanelAc
     private val cleaningThread = Executors.newSingleThreadExecutor()
     private val setup = CleaningSetup(context)
     private val panel by lazy { PanelView(themedContext, this) }
-    private val closePanel = Runnable { close() }
-    private val closingTimer = object : ClosingTimer {
-        override fun restart() {
-            stop()
-            mainThread.postDelayed(closePanel, closingDelay())
+    private val fadingPanel = object : FadingPanel {
+        override fun after(milliseconds: Long, work: Runnable) {
+            mainThread.postDelayed(work, milliseconds)
         }
 
-        override fun stop() = mainThread.removeCallbacks(closePanel)
+        override fun cancel(work: Runnable) = mainThread.removeCallbacks(work)
+        override fun fadeOut(milliseconds: Long) = panel.fadeOut(milliseconds)
+        override fun showFully() = panel.showFully()
+        override fun close() = this@SwipeSession.close()
     }
+    private val closingTimer = FadingClosingTimer(fadingPanel, ::timeShown)
     private var swipe: PendingSwipe? = null
 
     override fun onCreateContentView(): View = panel
@@ -57,6 +59,8 @@ class SwipeSession(context: Context) : VoiceInteractionSession(context), PanelAc
     override fun onShow(arguments: Bundle?, showFlags: Int) {
         super.onShow(arguments, showFlags)
         forgetSwipe()
+        // Not when it hides, or a faded panel would flash as it goes.
+        panel.showFully()
         val newSwipe = PendingSwipe(ClipboardDestination(context.getSystemService(ClipboardManager::class.java)))
         swipe = newSwipe
         panel.render(PanelState(PanelStatus.READING), restoredSettings = null)
@@ -130,9 +134,9 @@ class SwipeSession(context: Context) : VoiceInteractionSession(context), PanelAc
     private fun render(state: PanelState) = panel.render(state, swipe?.restoredSettings)
 
     /** As long as the person has asked Android to give them, in its accessibility settings. */
-    private fun closingDelay(): Long =
+    private fun timeShown(): Long =
         context.getSystemService(AccessibilityManager::class.java).getRecommendedTimeoutMillis(
-            USUAL_CLOSING_DELAY_MILLISECONDS,
+            USUAL_TIME_SHOWN_MILLISECONDS,
             AccessibilityManager.FLAG_CONTENT_TEXT or AccessibilityManager.FLAG_CONTENT_CONTROLS,
         ).toLong()
 
@@ -181,6 +185,6 @@ class SwipeSession(context: Context) : VoiceInteractionSession(context), PanelAc
 
     private companion object {
         const val LONGEST_WAIT_MILLISECONDS = 1_500L
-        const val USUAL_CLOSING_DELAY_MILLISECONDS = 2_000
+        const val USUAL_TIME_SHOWN_MILLISECONDS = 3_000
     }
 }
