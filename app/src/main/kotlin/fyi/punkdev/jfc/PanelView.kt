@@ -137,8 +137,12 @@ class PanelView(context: Context, private val actions: PanelActions) : FrameLayo
         PanelStatus.COPIED -> when (state.readings.single().origin) {
             Origin.SCREEN -> R.string.status_copied_from_screen
             Origin.CLIPBOARD -> R.string.status_copied_from_clipboard
+            Origin.SHARED -> R.string.status_copied_from_shared
+            Origin.SELECTION, Origin.REPLACED_SELECTION -> R.string.status_copied_from_selection
         }
-        PanelStatus.CHOOSE -> R.string.status_choose
+        PanelStatus.CHOOSE ->
+            if (state.readings.all { reading -> reading.origin == Origin.REPLACED_SELECTION }) R.string.status_choose_replacement
+            else R.string.status_choose
         PanelStatus.NOTHING_TO_CLEAN -> R.string.status_nothing_to_clean
         PanelStatus.UNDONE -> R.string.status_undone
         PanelStatus.UNDO_FAILED -> R.string.status_undo_failed
@@ -150,6 +154,8 @@ class PanelView(context: Context, private val actions: PanelActions) : FrameLayo
         Notice.SCREEN_TOO_LONG -> context.getString(R.string.notice_screen_too_long)
         Notice.CLIPBOARD_TOO_LONG ->
             context.getString(R.string.notice_clipboard_too_long, NormalisedText.MAXIMUM_LENGTH)
+        Notice.TEXT_TOO_LONG -> context.getString(R.string.notice_text_too_long, NormalisedText.MAXIMUM_LENGTH)
+        Notice.TEXT_MISSING -> context.getString(R.string.notice_text_missing)
         Notice.CLIPBOARD_UNREAD -> context.getString(R.string.notice_clipboard_unread)
     }
 

@@ -32,3 +32,10 @@ class ClipboardText(text: String, hasFormatting: Boolean = false) : TextSource {
     override val isExcerpt = false
     override val isReplaced = !hasFormatting
 }
+
+/** Text that another app handed over. It is only [isReplaced] where the result goes back into that app. */
+class GivenText(text: String, override val isReplaced: Boolean) : TextSource {
+    override val texts = listOf(text)
+    override val acceptedKinds: Set<ContentKind>? = null
+    override val isExcerpt = false
+}

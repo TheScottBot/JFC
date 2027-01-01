@@ -127,6 +127,42 @@ invent "--es texts 'No number here' --es clipboard 'mailto:person@example.com'"
 swipe; hold; expect "an email address is cleaned" "Email address, from the clipboard" "person@example.com"
 close; invent "--ez paste true"; expect "an email address is not sensitive" "Pasted: person@example.com."
 
+invent "--es texts 'No number here' --es clipboard 'See https://example.com/?utm_source=x now'"
+swipe; hold; expect "the tracking goes from a link" "Link, from the clipboard" "See https://example.com/ now" "Only the link"
+close; invent "--ez paste true"; expect "the text around a link stays" "Pasted: See https://example.com/ now."
+
+invent "--es texts 'No number here' --es clipboard '£1,234.50'"
+swipe; hold; expect "a price is cleaned" "Price, from the clipboard" "1234.50" "With a comma"
+close; invent "--ez paste true"; expect "only the number is copied" "Pasted: 1234.50."
+
+invent "--es texts 'No number here' --es clipboard '1.234 €'"
+swipe; hold; expect "a price that reads two ways is asked about" "Choose what to copy" "1234" "1.234"; close
+
+# The other ways in. Quotes are for the phone's own shell.
+hand() { phone "am start -W -n $package/.HandedTextActivity -t text/plain $1" >/dev/null; sleep 0.8; }
+send=android.intent.action.SEND; text=android.intent.extra.TEXT
+process=android.intent.action.PROCESS_TEXT; selected=android.intent.extra.PROCESS_TEXT
+invent "--es clipboard original"
+hand "-a $send --es $text 'https://example.com/?fbclid=x'"
+hold; expect "shared text is cleaned" "Copied what was shared" "https://example.com/" "Undo"
+press Undo; hold; expect "Undo works for shared text" "The clipboard is back as it was"; close
+invent "--ez paste true"; expect "the original is back after sharing" "Pasted: original."
+hand "-a $send"; hold; expect "sharing no text says so" "No text arrived"; close
+hand "-a $process --ez android.intent.extra.PROCESS_TEXT_READONLY true --es $selected '0121 234 5678'"
+hold; expect "selected text that cannot be edited is copied" "Copied the selection" "01212345678"; close
+invent "--ez paste true"; expect "it is on the clipboard" "Pasted: 01212345678."
+invent "--es clipboard original --es selection '0121 234 5678'"
+expect "selected text that can be edited is replaced at once" "Replaced with: 01212345678."
+invent "--ez paste true"; expect "the clipboard is left alone" "Pasted: original."
+invent "--es selection '1.234 €'"; hold
+expect "an unclear selection is asked about" "Choose what to put in its place" "1.234"
+press 1.234; sleep 0.4; expect "one tap replaces it" "Replaced with: 1."
+invent "--es clipboard '0121 234 5678' --ez tile true"; hold
+expect "what the tile opens cleans the clipboard" "Cleaned the clipboard" "01212345678"; close
+invent "--es clipboard clean --ez tile true"; sleep 4
+if read_phone | grep -qF "Nothing to clean"; then echo "FAILED: that panel closes by itself"; failed=1
+else echo "ok: that panel closes by itself"; fi
+
 invent "--es texts '07400 123456' --es clipboard clean"
 swipe; hold; expect "the panel has a settings button" "Settings"
 press Settings; sleep 0.5; expect "it opens the settings" "Just Fucking Copy" "Phone format"; close

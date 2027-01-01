@@ -8,6 +8,9 @@ import fyi.punkdev.jfc.cleaning.SwipeDecision
 
 /** Takes the result, and can put back what was there before. */
 interface TextDestination {
+    /** True where taking the result ends everything, as Undo then belongs to the app it went to. */
+    val closesPanel: Boolean get() = false
+
     fun deliver(text: String, isSensitive: Boolean)
 
     /** Returns false when Android refuses to put the original back. */
@@ -55,6 +58,7 @@ class PanelController(
 
     fun choose(reading: Reading, form: CleanedForm) {
         destination.deliver(form.text, reading.recognition.isSensitive)
+        if (destination.closesPanel) return
         update(
             state.copy(
                 status = PanelStatus.COPIED,

@@ -2,23 +2,34 @@
 <resources>
     <string name="app_name">Just Fucking Copy</string>
 
+    <!-- The other ways in, as other apps and Quick Settings name them. -->
+    <string name="clean_text">Clean with JFC</string>
+    <string name="clean_clipboard">Clean clipboard</string>
+
     <!-- The panel. -->
     <string name="panel_title">JFC</string>
     <string name="status_reading">Reading…</string>
     <string name="status_copied_from_screen">Copied from the screen</string>
     <string name="status_copied_from_clipboard">Cleaned the clipboard</string>
+    <string name="status_copied_from_shared">Copied what was shared</string>
+    <string name="status_copied_from_selection">Copied the selection</string>
     <string name="status_choose">Choose what to copy</string>
+    <string name="status_choose_replacement">Choose what to put in its place</string>
     <string name="status_nothing_to_clean">Nothing to clean</string>
     <string name="status_undone">The clipboard is back as it was</string>
     <string name="status_undo_failed">Android would not put the clipboard back. The cleaned copy is still there.</string>
     <string name="origin_screen">%1$s, from the screen</string>
     <string name="origin_clipboard">%1$s, from the clipboard</string>
+    <string name="origin_shared">%1$s, from what was shared</string>
+    <string name="origin_selection">%1$s, from the selection</string>
     <string name="before">Was: %1$s</string>
     <string name="notice_screen_withheld">This app gave no screen text, so JFC looked at the clipboard.</string>
     <string name="notice_screen_turned_off">Use text from screen is turned off, so JFC looked at the clipboard. Settings shows where to turn it on.</string>
     <string name="notice_screen_too_long">There is too much text on this screen to check, so JFC looked at the clipboard.</string>
     <string name="notice_clipboard_too_long">The clipboard holds too much text to clean, so it was left alone. The limit in characters is %1$,d.</string>
     <string name="notice_clipboard_unread">Android did not let JFC read the clipboard.</string>
+    <string name="notice_text_too_long">There is too much text to clean, so it was left alone. The limit in characters is %1$,d.</string>
+    <string name="notice_text_missing">No text arrived from the other app.</string>
     <string name="notice_restored">A saved setting could not be read and is back at its default: %1$s</string>
     <string name="action_undo">Undo</string>
     <string name="action_settings">Settings</string>

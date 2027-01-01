@@ -602,7 +602,7 @@ Adds to section 5.2.
   as US$, a three letter code, or the letters the chosen place uses, such as kr.
 - A code before a whole number can be words, as in TOP 10, so it asks. Among other text
   it is passed over.
-- Two different amounts in one text are not a price, because neither can be chosen for
+- Two amounts in one text are not a price, because neither can be chosen for
   the user.
 - A price among other text causes a question, as a phone number does.
 - When JFC asks, it offers only the readings the digits allow. `0,999` cannot be 999.
@@ -610,6 +610,23 @@ Adds to section 5.2.
 - The panel offers both decimal marks, each with and without the currency.
 - The price locale is a list of places, each with a language, because some places write
   prices differently in each of their languages.
+
+#### The extra ways in
+
+Adds to section 4.
+
+- The tile, the share sheet and text selection show the same panel as the corner swipe,
+  over the app being used. The same settings, closing time and Undo apply.
+- The tile cleans the clipboard only, whatever is on the screen. From the lock screen it
+  waits until the phone is unlocked.
+- Shared text, and selected text that cannot be edited, is copied even when it is clean
+  already, because it is not on the clipboard yet.
+- Selected text that can be edited and is unclear shows the panel, and one tap puts the
+  choice in its place. Clean text stays as it is, and the panel says so.
+- An app that shares no text, such as one sharing a file, gets a message saying so.
+- Other apps see "Clean with JFC", and Quick Settings shows "Clean clipboard".
+- No other app can make JFC change the clipboard without handing it the text.
+- The panel closes when its app goes out of sight.
 
 ### 13.5 Panel
 

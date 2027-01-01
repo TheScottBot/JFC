@@ -16,6 +16,14 @@
         <item name="android:textColorAlertDialogListItem">@color/primary_text</item>
     </style>
 
+    <!-- The panel over another app, which stays in view behind it. -->
+    <style name="ThymePanel" parent="Thyme">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowContentOverlay">@null</item>
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
+
     <style name="ThymeHeading" parent="">
         <item name="android:textColor">@color/primary_text</item>
         <item name="android:textSize">22sp</item>

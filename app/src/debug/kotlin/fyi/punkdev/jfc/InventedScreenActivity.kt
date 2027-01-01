@@ -2,6 +2,7 @@ package fyi.punkdev.jfc
 
 import android.app.Activity
 import android.content.ClipboardManager
+import android.content.Intent
 import android.content.res.Configuration
 import android.os.Bundle
 import android.view.ContextThemeWrapper
@@ -21,6 +22,7 @@ import fyi.punkdev.jfc.cleaning.TextCleaner
 /**
  * A made up screen for test/phone.sh to swipe on. In the debug app only, and only adb may open it.
  * Takes screen texts split by a bar, a text to put on the clipboard, and whether to show a keyboard or the clipboard.
+ * It can also select a text for JFC to replace, or open what the tile opens.
  */
 class InventedScreenActivity : Activity() {
     private val clipboard by lazy { getSystemService(ClipboardManager::class.java) }
@@ -35,6 +37,13 @@ class InventedScreenActivity : Activity() {
             page.addView(TextView(this).apply { text = line })
         }
         if (intent.hasExtra("keyboard")) page.addView(EditText(this).apply { post { requestFocus() } })
+        intent.getStringExtra("selection")?.let { text ->
+            val request = Intent(Intent.ACTION_PROCESS_TEXT).setClass(this, HandedTextActivity::class.java)
+            startActivityForResult(request.putExtra(Intent.EXTRA_PROCESS_TEXT, text), 0)
+        }
+        if (intent.hasExtra("tile")) {
+            startActivity(Intent(this, ClipboardActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        }
         setContentView(
             if (intent.hasExtra("large-text")) largePanel()
             else ScrollView(this).apply {
@@ -42,6 +51,12 @@ class InventedScreenActivity : Activity() {
                 addView(page)
             },
         )
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        val replacement = data?.getStringExtra(Intent.EXTRA_PROCESS_TEXT) ?: getString(R.string.nothing)
+        page.addView(TextView(this).apply { text = getString(R.string.replaced, replacement) })
     }
 
     /** The panel with text at twice the size, without changing the phone's own setting. */

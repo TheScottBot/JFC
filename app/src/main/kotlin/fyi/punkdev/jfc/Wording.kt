@@ -28,6 +28,8 @@ class Wording(private val context: Context) {
         val pattern = when (reading.origin) {
             Origin.SCREEN -> R.string.origin_screen
             Origin.CLIPBOARD -> R.string.origin_clipboard
+            Origin.SHARED -> R.string.origin_shared
+            Origin.SELECTION, Origin.REPLACED_SELECTION -> R.string.origin_selection
         }
         return context.getString(pattern, section(reading.recognition.kind.identifier))
     }

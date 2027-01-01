@@ -18,7 +18,7 @@ data class ClipboardReading(
     val ageInMilliseconds: Long,
 )
 
-enum class Origin { SCREEN, CLIPBOARD }
+enum class Origin { SCREEN, CLIPBOARD, SHARED, SELECTION, REPLACED_SELECTION }
 
 /** One result the user can have, and where it came from. */
 data class Reading(val recognition: Recognition, val origin: Origin)
@@ -26,47 +26,45 @@ data class Reading(val recognition: Recognition, val origin: Origin)
 enum class SwipeAction { COPY, ASK, NOTHING }
 
 /** Something the user has to be told, because the result alone would mislead. */
-enum class Notice { SCREEN_WITHHELD, SCREEN_TURNED_OFF, SCREEN_TOO_LONG, CLIPBOARD_TOO_LONG, CLIPBOARD_UNREAD }
+enum class Notice {
+    SCREEN_WITHHELD,
+    SCREEN_TURNED_OFF,
+    SCREEN_TOO_LONG,
+    CLIPBOARD_TOO_LONG,
+    CLIPBOARD_UNREAD,
+    TEXT_TOO_LONG,
+    TEXT_MISSING,
+}
 
 data class SwipeDecision(val action: SwipeAction, val readings: List<Reading>, val notices: List<Notice>)
 
 /** Decides what a corner swipe does with the screen and the clipboard. */
 class CornerSwipe(private val cleaner: TextCleaner) {
+    private val singleText = SingleText(cleaner)
+
     fun decide(screen: ScreenReading, clipboard: ClipboardReading?, preferences: CleaningPreferences): SwipeDecision {
         val texts = (screen as? ScreenReading.Texts)?.texts.orEmpty()
         val screenOutcome = cleaner.clean(ScreenText(texts), preferences)
-        val clipboardOutcome = clipboard?.let { reading ->
-            cleaner.clean(ClipboardText(reading.text, reading.hasFormatting), preferences)
-        }
+        val clipboardDecision = clipboard?.let { reading ->
+            singleText.decide(ClipboardText(reading.text, reading.hasFormatting), Origin.CLIPBOARD, reading.isSensitive, preferences)
+        } ?: SwipeDecision(SwipeAction.NOTHING, emptyList(), emptyList())
         val screenReadings = screenOutcome.recognitions.map { recognition -> Reading(recognition, Origin.SCREEN) }
-        val clipboardReadings = clipboardOutcome?.recognitions.orEmpty().map { recognition ->
-            Reading(if (clipboard?.isSensitive == true) recognition.hidden() else recognition, Origin.CLIPBOARD)
-        }
 
         if (screenReadings.isEmpty()) {
-            val notices = listOfNotNull(
-                noticeFor(screen, screenOutcome),
-                Notice.CLIPBOARD_TOO_LONG.takeIf { clipboardOutcome == CleaningOutcome.TooLong },
-            )
-            return SwipeDecision(clipboardOutcome.action(), clipboardReadings, notices)
+            val screenNotices = listOfNotNull(noticeFor(screen, screenOutcome))
+            return clipboardDecision.copy(notices = screenNotices + clipboardDecision.notices)
         }
 
         val isClipboardOffered = clipboard != null &&
             clipboard.ageInMilliseconds in 0..RECENT_CLIPBOARD_MILLISECONDS &&
-            clipboardOutcome.action() != SwipeAction.NOTHING &&
-            clipboardReadings.none { reading -> reading.isAmong(screenReadings) }
+            clipboardDecision.action != SwipeAction.NOTHING &&
+            clipboardDecision.readings.none { reading -> reading.isAmong(screenReadings) }
         return if (isClipboardOffered) {
-            SwipeDecision(SwipeAction.ASK, screenReadings + clipboardReadings, emptyList())
+            SwipeDecision(SwipeAction.ASK, screenReadings + clipboardDecision.readings, emptyList())
         } else {
             SwipeDecision(screenOutcome.action(), screenReadings, emptyList())
         }
     }
-
-    /** Another app marked the text as sensitive, so it is not for JFC to show more than it otherwise would. */
-    private fun Recognition.hidden(): Recognition = copy(
-        isSensitive = true,
-        disclosure = if (disclosure == Disclosure.FULL) Disclosure.HIDDEN else disclosure,
-    )
 
     private fun noticeFor(screen: ScreenReading, outcome: CleaningOutcome): Notice? = when {
         outcome == CleaningOutcome.TooLong -> Notice.SCREEN_TOO_LONG
@@ -78,12 +76,6 @@ class CornerSwipe(private val cleaner: TextCleaner) {
 
     private fun Reading.isAmong(others: List<Reading>): Boolean =
         others.any { other -> other.recognition.result == recognition.result }
-
-    private fun CleaningOutcome?.action(): SwipeAction = when (this) {
-        is CleaningOutcome.Apply -> SwipeAction.COPY
-        is CleaningOutcome.Ask -> SwipeAction.ASK
-        is CleaningOutcome.NothingToClean, is CleaningOutcome.TooLong, null -> SwipeAction.NOTHING
-    }
 
     companion object {
         const val RECENT_CLIPBOARD_MILLISECONDS = 60_000L

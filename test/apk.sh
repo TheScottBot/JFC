@@ -20,10 +20,11 @@ count=$((count + 1))
 
 # Android finds these by name, so shrinking must leave them alone.
 for class in SwipeAssistantService SwipeSessionService RefusingRecognitionService SettingsActivity SetupActivity \
-    UpdateReceiver; do
+    UpdateReceiver HandedTextActivity ClipboardActivity ClipboardTileService; do
     has "$class is declared" "$manifest" "fyi.punkdev.jfc.$class"
     has "$class survived shrinking" "$classes" "'Lfyi/punkdev/jfc/$class;'"
 done
+has "only Android may press the tile" "$manifest" "android.permission.BIND_QUICK_SETTINGS_TILE"
 has "only Android may start the assistant" "$manifest" "android.permission.BIND_VOICE_INTERACTION"
 
 # Without these Android 17 sends no screen text and no error.

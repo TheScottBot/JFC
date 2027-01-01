@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
-private class DestinationDouble(private val canRestore: Boolean) : TextDestination {
+private class DestinationDouble(private val canRestore: Boolean, override val closesPanel: Boolean = false) : TextDestination {
     val calls = mutableListOf<String>()
 
     override fun deliver(text: String, isSensitive: Boolean) {
@@ -162,5 +162,14 @@ class PanelControllerTest {
         controllerFor(SwipeAction.COPY, first, staysOpen = true).touched()
         assertFalse(states.last().closesByItself)
         assertEquals(listOf("stop", "stop"), closingTimer.calls)
+    }
+
+    @Test
+    fun `a replaced selection closes the panel, so nothing is shown and nothing counts down`() {
+        val selection = DestinationDouble(canRestore = false, closesPanel = true)
+        PanelController(selection, staysOpen = true, closingTimer, states::add)
+            .begin(SwipeDecision(SwipeAction.COPY, listOf(first), emptyList()))
+        assertEquals(listOf("deliver first"), selection.calls)
+        assertEquals(emptyList<PanelState>() to emptyList<String>(), states to closingTimer.calls)
     }
 }
