@@ -130,7 +130,7 @@ fallback that always comes last, tables of cases, and names that say what a test
 | Asked by the datum | Answer |
 |---|---|
 | What it provides | Finding, validating and formatting phone numbers for every country |
-| Why not the platform | Android's own copy changes with the phone's version, and the `cleaning` module has no Android |
+| Why not the platform | The `cleaning` module has no Android, and the Java library has no phone number rules. Android's own were not evaluated |
 | Maintenance and licence | Maintained by Google, Apache 2.0 |
 | Security | Parses untrusted text. Input is limited to 10,000 characters first. No network |
 | Tests | The phone number table, which also checks its numbers against the library's own examples |
