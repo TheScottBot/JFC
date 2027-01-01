@@ -25,3 +25,8 @@ run = "sh test/phone.sh --install"
 description = "Update the app on the phone eight times, and check that the swipe survives"
 confirm = "This installs JFC on your phone eight times. Leave the phone alone until it ends. Ready?"
 run = "sh test/update.sh"
+
+[tasks.demo]
+description = "Make the README's demonstration again, with the phone plugged in"
+confirm = "This puts the test version of JFC on your phone. Nothing is shown on it. Ready?"
+run = "sh scripts/record-demo.sh"

@@ -26,13 +26,24 @@ everything else.
 | `mise run hooks` | Turns on the git hooks |
 | `mise run phone` | Puts the test version on your phone and tries every way in, after asking |
 | `mise run update` | Updates the app on your phone eight times, and checks that the swipe survives, after asking |
+| `mise run demo` | Makes the README's demonstration again, after asking |
 
-Each task only calls a script. Gradle stays with its wrapper, and the Android SDK with Android Studio. The last two use
+Each task only calls a script. Gradle stays with its wrapper, and the Android SDK with Android Studio. The last three use
 the phone on USB, never an emulator, and leave the debug app on it.
 
 ## The phone suites
 
 `test/phone.sh` replaces what is on the clipboard. Each says at its top what it needs.
+
+## The demonstration
+
+`sh scripts/record-demo.sh` makes `docs/images/jfc-demo.gif` again. The debug app draws it in memory, so nothing is shown
+on the phone or read from it, and its clipboard is left alone. It refuses a GIF over 15 seconds or 3 MB.
+
+- JFC's own: the panel, its words, and the formats it offers.
+- Drawn or invented: the phone, the contact, the finger, Android's preview of the copy, and the form.
+- Changed: the digits. JFC passes over the numbers Ofcom keeps for drama, so it decides on one it accepts, and 07700 900123
+  is then put in its place.
 
 ## Where things are
 
@@ -41,6 +52,7 @@ the phone on USB, never an emulator, and leave the debug app on it.
 | `cleaning/` | The cleaning code. Pure Kotlin, so Android cannot creep in |
 | `app/` | The swipe, the panel, settings and setup |
 | `test/` | `apk.sh` checks the built app. `phone.sh` tries the swipe on a phone, `update.sh` an update |
+| `scripts/` | `record-demo.sh` makes the README's demonstration |
 | `docs/SPECIFICATION.md` | What JFC is. Anything it does differently is a bug |
 | `docs/evaluation/` | What was tried on a real phone, and what it showed |
 | `IMPLEMENTATION_DEVIATIONS.md` | Where the work departs from its specification |
