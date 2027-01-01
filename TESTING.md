@@ -6,11 +6,16 @@
 | Cleaning | `./gradlew :cleaning:test` | As above |
 | App logic | `./gradlew :app:testDebugUnitTest` | As above |
 | Built app | `sh test/apk.sh`, which `build.sh` runs | As above |
+| Repository | `sh test/repository.sh`, which `build.sh` runs. mise and continuous integration have to name the same Java | As above |
+| Repository checks | `sh test/repository-tests.sh`, which `build.sh` runs. Plants the faults that the last suite must find | As above |
 | Git hooks | `sh .githooks/tests/test-hooks.sh` | Before a push, and GitHub |
-| Corner swipe | `sh test/phone.sh` | By hand, on a connected and unlocked phone |
-| Updates | `sh test/update.sh`, followed by the path of a built app | As above |
+| Corner swipe | `sh test/phone.sh`. Add `--install` to put the debug app on the phone first | By hand, on a connected and unlocked phone |
+| Updates | `sh test/update.sh`, followed by the path of a built app, or by nothing for the debug app | As above |
 
-The phone suites replace what is on the clipboard. Each says at its top what it needs.
+`mise run phone` and `mise run update` start the last two, and ask first. Both use the phone on USB, never an emulator,
+and leave the debug app on it.
+
+`test/phone.sh` replaces what is on the clipboard. Each says at its top what it needs.
 
 ## What covers the specification
 

@@ -103,6 +103,23 @@ git config core.hooksPath .githooks
 They run the checks before each commit and push. They also want commit messages
 written as `type(scope): summary` with a short body, and refuse attribution lines.
 
+### With mise
+
+[mise](https://mise.jdx.dev) is optional. It fetches the right Java and gives each job
+one command. Install it with `brew install mise`, then run `mise trust` here once.
+
+| Command | What it does |
+|---|---|
+| `mise run check` | Every check, then the app |
+| `mise run hooks` | Turns on the git hooks |
+| `mise run phone` | Puts the test version on your phone and tries every way in |
+| `mise run update` | Updates the app on your phone eight times, and checks that the swipe survives |
+
+Each task only calls a script. Gradle stays with its wrapper, and the Android SDK with
+Android Studio.
+
+### How work is done
+
 Work follows the [engineering datum](https://github.com/punkdev-fyi/datum). A change
 to what JFC does is written into the specification no later than the commit that
 makes it.

@@ -2,8 +2,11 @@
 # End to end checks of the corner swipe on a connected, unlocked phone. Run by hand, never by a hook: it replaces
 # what is on the clipboard. Needs the debug app, set as the assistant, with Use text from screen on and every
 # setting at its default.
-#     sh test/phone.sh
+#     sh test/phone.sh [--install]
+# With --install it first builds the debug app and puts it on the phone.
 set -eu
+cd "$(dirname "$0")/.."
+. test/phone-app.sh
 package=fyi.punkdev.jfc
 failed=0
 phone() { adb shell "$@" </dev/null; }
@@ -11,6 +14,12 @@ phone() { adb shell "$@" </dev/null; }
 phone dumpsys window | grep -q isKeyguardShowing=false || { echo "Unlock the phone first" >&2; exit 1; }
 phone cmd role get-role-holders android.app.role.ASSISTANT | grep -qx "$package" ||
     { echo "Make JFC the assistant first" >&2; exit 1; }
+
+if [ "${1:-}" = --install ]; then
+    build_test_app
+    install_app "$test_app" || { echo "A JFC signed with another key has to be uninstalled by hand first" >&2; exit 1; }
+    sleep 2
+fi
 
 # Opening each invented screen restarts the assistant, which would hide one that Android had already forgotten.
 if phone dumpsys voiceinteraction | grep -q "No active implementation"; then

@@ -1,0 +1,27 @@
+# One command for each everyday job, for mise (https://mise.jdx.dev). `mise tasks`
+# lists them. Each only calls the project's own scripts, which hold the steps and
+# work without mise.
+#
+# Gradle is not listed: the wrapper pins it. The Android SDK is Android Studio's.
+# ci.yml names the same Java, which test/repository.sh checks.
+
+[tools]
+java = "temurin-25"
+
+[tasks.check]
+description = "Run every check, then build the app"
+run = "./build.sh"
+
+[tasks.hooks]
+description = "Turn on the git hooks, once per clone"
+run = "git config core.hooksPath .githooks"
+
+[tasks.phone]
+description = "Put the test version on the phone plugged in, and test every way in"
+confirm = "This replaces what is on your phone's clipboard, and takes a few minutes. Leave the phone alone until it ends. Ready?"
+run = "sh test/phone.sh --install"
+
+[tasks.update]
+description = "Update the app on the phone eight times, and check that the swipe survives"
+confirm = "This installs JFC on your phone eight times. Leave the phone alone until it ends. Ready?"
+run = "sh test/update.sh"
