@@ -133,6 +133,13 @@ class TextCleanerTest {
     }
 
     @Test
+    fun `an interrupted cleaning stops, so that a closed window does not leave screen text in use`() {
+        Thread.currentThread().interrupt()
+        assertThrows(InterruptedException::class.java) { clean(silent) }
+        assertFalse(Thread.interrupted())
+    }
+
+    @Test
     fun `text that is clean already says so and keeps its other forms`() {
         assertEquals(NothingToClean(plainRecognitionOf("some text")), clean(silent, text = "some text"))
     }

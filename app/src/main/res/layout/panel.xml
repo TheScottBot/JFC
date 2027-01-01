@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Goes inside PanelView, which fills the screen and closes when the space around the panel is pressed. -->
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <LinearLayout
+        android:id="@+id/panel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:layout_margin="8dp"
+        android:accessibilityPaneTitle="@string/panel_title"
+        android:background="@drawable/panel_background"
+        android:clickable="true"
+        android:focusable="false"
+        android:orientation="vertical"
+        android:padding="@dimen/panel_padding">
+
+        <TextView
+            android:id="@+id/status"
+            style="@style/ThymeHeading"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:accessibilityLiveRegion="polite" />
+
+        <!-- As tall as its contents, and the part that gives way when the screen is too short. -->
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            tools:ignore="InefficientWeight">
+
+            <LinearLayout
+                android:id="@+id/contents"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+        </ScrollView>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/undo"
+                style="@style/ThymeButton"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginEnd="@dimen/spacing"
+                android:layout_weight="1"
+                android:text="@string/action_undo" />
+
+            <Button
+                android:id="@+id/settings"
+                style="@style/ThymeButton"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginEnd="@dimen/spacing"
+                android:layout_weight="1"
+                android:text="@string/action_settings" />
+
+            <Button
+                android:id="@+id/close"
+                style="@style/ThymeButton"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:text="@string/action_close" />
+        </LinearLayout>
+    </LinearLayout>
+</merge>

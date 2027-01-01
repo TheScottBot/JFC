@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/setup_page"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="@dimen/panel_padding">
+
+        <TextView
+            style="@style/ThymeHeading"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing"
+            android:text="@string/setup_title" />
+
+        <TextView
+            style="@style/ThymeDescription"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing"
+            android:text="@string/setup_what" />
+
+        <TextView
+            style="@style/ThymeDescription"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing"
+            android:text="@string/setup_replaces" />
+
+        <TextView
+            style="@style/ThymeDescription"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing"
+            android:text="@string/setup_sees" />
+
+        <TextView
+            style="@style/ThymeSubheading"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/panel_padding"
+            android:text="@string/setup_assistant_heading" />
+
+        <TextView
+            android:id="@+id/setup_assistant_state"
+            style="@style/ThymeDescription"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing"
+            android:accessibilityLiveRegion="polite" />
+
+        <Button
+            android:id="@+id/setup_assistant_button"
+            style="@style/ThymeButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing"
+            android:text="@string/setup_assistant_button" />
+
+        <TextView
+            style="@style/ThymeSubheading"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/panel_padding"
+            android:text="@string/setup_text_heading" />
+
+        <TextView
+            android:id="@+id/setup_text_state"
+            style="@style/ThymeDescription"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing"
+            android:accessibilityLiveRegion="polite" />
+
+        <Button
+            android:id="@+id/setup_text_button"
+            style="@style/ThymeButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing"
+            android:text="@string/setup_text_button" />
+
+        <TextView
+            style="@style/ThymeSubheading"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/panel_padding"
+            android:text="@string/setup_swipe_heading" />
+
+        <TextView
+            style="@style/ThymeDescription"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing"
+            android:text="@string/setup_swipe_what" />
+
+        <Button
+            android:id="@+id/setup_swipe_button"
+            style="@style/ThymeButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing"
+            android:text="@string/setup_swipe_button" />
+
+        <TextView
+            style="@style/ThymeSubheading"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/panel_padding"
+            android:text="@string/setup_power_heading" />
+
+        <TextView
+            style="@style/ThymeDescription"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing"
+            android:text="@string/setup_power_what" />
+
+        <Button
+            android:id="@+id/setup_power_button"
+            style="@style/ThymeButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing"
+            android:text="@string/setup_power_button" />
+
+        <Button
+            android:id="@+id/setup_finish"
+            style="@style/ThymeButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/panel_padding"
+            android:text="@string/setup_finish" />
+    </LinearLayout>
+</ScrollView>

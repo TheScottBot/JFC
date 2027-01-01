@@ -41,7 +41,13 @@ class TextCleaner(private val recognisers: List<Recogniser>, private val fallbac
         val recognitions = recognisers
             .filter { recogniser -> source.accepts(recogniser) }
             .filter { recogniser -> preferences.handlingOf(recogniser.kind) != KindHandling.LEAVE_ALONE }
-            .flatMap { recogniser -> normalisedTexts.flatMap { text -> recogniser.recognise(text, preferences) } }
+            .flatMap { recogniser ->
+                normalisedTexts.flatMap { text ->
+                    // A screen can hold a lot of text, and it has to be let go of when the panel closes.
+                    if (Thread.interrupted()) throw InterruptedException()
+                    recogniser.recognise(text, preferences)
+                }
+            }
             .sortedWith(mostCertainFirst)
             // The same result written differently in two places is one result.
             .distinctBy { recognition -> recognition.kind to recognition.forms }

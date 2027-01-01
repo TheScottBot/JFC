@@ -26,7 +26,7 @@ data class Reading(val recognition: Recognition, val origin: Origin)
 enum class SwipeAction { COPY, ASK, NOTHING }
 
 /** Something the user has to be told, because the result alone would mislead. */
-enum class Notice { SCREEN_WITHHELD, SCREEN_TURNED_OFF, SCREEN_TOO_LONG, CLIPBOARD_TOO_LONG }
+enum class Notice { SCREEN_WITHHELD, SCREEN_TURNED_OFF, SCREEN_TOO_LONG, CLIPBOARD_TOO_LONG, CLIPBOARD_UNREAD }
 
 data class SwipeDecision(val action: SwipeAction, val readings: List<Reading>, val notices: List<Notice>)
 

@@ -16,4 +16,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "jfc"
 
-include(":cleaning")
+include(":app", ":cleaning")

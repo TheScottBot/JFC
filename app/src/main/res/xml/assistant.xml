@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 17 sends an empty screen, with no error, unless the last three are declared. -->
+<voice-interaction-service xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:sessionService="fyi.punkdev.jfc.SwipeSessionService"
+    android:recognitionService="fyi.punkdev.jfc.RefusingRecognitionService"
+    android:settingsActivity="fyi.punkdev.jfc.SettingsActivity"
+    android:supportsAssist="true"
+    android:usesAssistData="true"
+    android:usesAssistStructureScreenContent="true"
+    tools:targetApi="37" />

@@ -1,0 +1,42 @@
+package fyi.punkdev.jfc
+
+import android.annotation.SuppressLint
+import android.content.Context
+import fyi.punkdev.jfc.cleaning.CleaningOption
+import fyi.punkdev.jfc.cleaning.Reading
+import fyi.punkdev.jfc.cleaning.Origin
+import java.util.Locale
+
+/** Finds the words for the identifiers that recognisers give their kinds, options, choices and forms. */
+class Wording(private val context: Context) {
+    fun section(identifier: String): String = find(WordingNames.forSection(identifier), identifier)
+
+    fun option(option: CleaningOption): String = find(WordingNames.forOption(option.identifier), option.identifier)
+
+    fun choice(option: CleaningOption, choice: String): String =
+        if (choice.matches(countryCode)) Locale.Builder().setRegion(choice).build().displayCountry
+        else find(WordingNames.forChoice(option.identifier, choice), choice)
+
+    fun form(kindIdentifier: String, formIdentifier: String): String =
+        find(WordingNames.forForm(kindIdentifier, formIdentifier), formIdentifier)
+
+    fun origin(reading: Reading): String {
+        val pattern = when (reading.origin) {
+            Origin.SCREEN -> R.string.origin_screen
+            Origin.CLIPBOARD -> R.string.origin_clipboard
+        }
+        return context.getString(pattern, section(reading.recognition.kind.identifier))
+    }
+
+    // By name, so that a new kind needs no list of its words here. res/raw/keep.xml keeps them in the app.
+    @SuppressLint("DiscouragedApi")
+    private fun find(names: List<String>, identifier: String): String {
+        val resource = names.map { name -> context.resources.getIdentifier(name, "string", context.packageName) }
+            .firstOrNull { resource -> resource != 0 }
+        return resource?.let(context::getString) ?: WordingNames.fallbackFor(identifier)
+    }
+
+    private companion object {
+        val countryCode = Regex("[A-Z]{2}")
+    }
+}

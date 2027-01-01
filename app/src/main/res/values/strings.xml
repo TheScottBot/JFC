@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Just Fucking Copy</string>
+
+    <!-- The panel. -->
+    <string name="panel_title">JFC</string>
+    <string name="status_reading">Reading…</string>
+    <string name="status_copied_from_screen">Copied from the screen</string>
+    <string name="status_copied_from_clipboard">Cleaned the clipboard</string>
+    <string name="status_choose">Choose what to copy</string>
+    <string name="status_nothing_to_clean">Nothing to clean</string>
+    <string name="status_undone">The clipboard is back as it was</string>
+    <string name="status_undo_failed">Android would not put the clipboard back. The cleaned copy is still there.</string>
+    <string name="origin_screen">%1$s, from the screen</string>
+    <string name="origin_clipboard">%1$s, from the clipboard</string>
+    <string name="before">Was: %1$s</string>
+    <string name="notice_screen_withheld">This app gave no screen text, so JFC looked at the clipboard.</string>
+    <string name="notice_screen_turned_off">Use text from screen is turned off, so JFC looked at the clipboard. Settings shows where to turn it on.</string>
+    <string name="notice_screen_too_long">There is too much text on this screen to check, so JFC looked at the clipboard.</string>
+    <string name="notice_clipboard_too_long">The clipboard holds more than 10,000 characters, so it was left alone.</string>
+    <string name="notice_clipboard_unread">Android did not let JFC read the clipboard.</string>
+    <string name="notice_restored">A saved setting could not be read and is back at its default: %1$s</string>
+    <string name="action_undo">Undo</string>
+    <string name="action_settings">Settings</string>
+    <string name="action_close">Close</string>
+
+    <!-- Settings. Names are built from identifiers: see WordingNames. -->
+    <string name="section_phone_number">Phone number</string>
+    <string name="section_plain_text">Plain text</string>
+    <string name="section_panel">Panel</string>
+    <string name="option_handling">When JFC finds this</string>
+    <string name="option_phone_number_format">Phone format</string>
+    <string name="option_phone_number_home_country">Home country</string>
+    <string name="option_phone_number_foreign_format">Foreign numbers, when the phone format is 0</string>
+    <string name="option_plain_text_brackets">Brackets</string>
+    <string name="option_plain_text_quotes">Smart quotes</string>
+    <string name="option_plain_text_line_breaks">Line breaks</string>
+    <string name="option_panel_closing">After copying</string>
+    <string name="choice_automatic">Clean automatically</string>
+    <string name="choice_ask_first">Ask first</string>
+    <string name="choice_leave_alone">Leave alone</string>
+    <string name="choice_keep">Keep</string>
+    <string name="choice_remove">Remove</string>
+    <string name="choice_straighten">Straighten</string>
+    <string name="choice_join">Join</string>
+    <string name="choice_0">Starting with 0</string>
+    <string name="choice_plus">Starting with +</string>
+    <string name="choice_00">Starting with 00</string>
+    <string name="choice_from_phone">From the phone</string>
+    <string name="choice_by_itself">The panel closes by itself</string>
+    <string name="choice_stays_open">The panel stays open</string>
+    <string name="form_0">Starting with 0</string>
+    <string name="form_plus">Starting with +</string>
+    <string name="form_00">Starting with 00</string>
+    <string name="form_cleaned">Cleaned</string>
+    <string name="form_no_spaces">No spaces</string>
+    <string name="example">%1$s → %2$s</string>
+    <string name="example_asked">%1$s → %2$s, once you say so</string>
+    <string name="example_spoken">%1$s becomes %2$s</string>
+    <string name="example_asked_spoken">%1$s becomes %2$s, once you say so</string>
+    <string name="reset">Reset every setting</string>
+    <string name="reset_question">Put every setting back to its default?</string>
+    <string name="reset_confirm">Reset</string>
+    <string name="reset_done">Every setting is back at its default</string>
+    <string name="open_setup">Set up the corner swipe</string>
+
+    <!-- First run. -->
+    <string name="setup_title">Set up the corner swipe</string>
+    <string name="setup_what">Swipe up from a bottom corner of the screen. JFC copies the phone number it finds there, without the spaces. If there is none, it cleans what you last copied.</string>
+    <string name="setup_replaces">JFC replaces your current assistant. Android gives the corner swipe to one app at a time.</string>
+    <string name="setup_sees">JFC sees the screen only when you swipe. It looks for phone numbers, keeps nothing and has no internet access.</string>
+    <string name="setup_assistant_heading">1. Make JFC the assistant</string>
+    <string name="setup_assistant_done">Done: JFC is the assistant.</string>
+    <string name="setup_assistant_needed">Not done yet: choose Just Fucking Copy as the digital assistant app.</string>
+    <string name="setup_assistant_button">Choose the assistant</string>
+    <string name="setup_text_heading">2. Let JFC use text from the screen</string>
+    <string name="setup_text_done">Done: JFC can use text from the screen.</string>
+    <string name="setup_text_needed">Not done yet: Android turns this off when the assistant changes. Without it, JFC can only clean the clipboard.</string>
+    <string name="setup_text_unknown">Check that Use text from screen is on. Android can turn it off when the assistant changes. JFC does not need Use screenshot.</string>
+    <string name="setup_text_button">Use text from the screen</string>
+    <string name="setup_swipe_heading">3. Check that the swipe is on</string>
+    <string name="setup_swipe_what">With gesture navigation, look for Swipe to invoke assistant. With three buttons, hold the home button instead.</string>
+    <string name="setup_swipe_button">Open the swipe setting</string>
+    <string name="setup_power_heading">4. Check the power button</string>
+    <string name="setup_power_what">Changing the assistant can change what holding the power button does. If it did, set it back here.</string>
+    <string name="setup_power_button">Open the power button setting</string>
+    <string name="setup_finish">Finish</string>
+</resources>

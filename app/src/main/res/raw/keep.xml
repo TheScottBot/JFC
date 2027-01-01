@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Found by name, from the identifiers of kinds, options and choices, so nothing refers to them directly. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@string/section_*,@string/option_*,@string/choice_*,@string/form_*" />
