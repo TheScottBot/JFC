@@ -29,6 +29,8 @@ invent() {
     echo "The invented screen did not open" >&2; exit 1
 }
 swipe() { phone input keyevent KEYCODE_ASSIST; sleep 0.8; }
+# Reading the phone's screen takes longer than the panel stays up. A key press keeps it open.
+hold() { phone input keyevent KEYCODE_TAB; }
 close() { phone input keyevent KEYCODE_BACK; sleep 0.4; }
 # expect NAME WORDS...: every one of the words has to be on the phone's screen.
 expect() {
@@ -45,50 +47,50 @@ press() {
     [ -n "$bounds" ] || { echo "FAILED: nothing to press: $1"; failed=1; return 0; }
     # shellcheck disable=SC2086 # Four numbers, split on purpose.
     set -- $bounds
-    phone input tap $((($1 + $3) / 2)) $((($2 + $4) / 2)); sleep 0.6
+    phone input tap $((($1 + $3) / 2)) $((($2 + $4) / 2)); sleep 0.4
 }
 
 invent "--es texts 'Invented Person|07400 123456' --es clipboard clean"
-swipe; expect "one number is copied" "Copied from the screen" "07400123456" "Undo"
-press Undo; expect "Undo says so" "The clipboard is back as it was"
+swipe; hold; expect "one number is copied" "Copied from the screen" "07400123456" "Undo"
+press Undo; hold; expect "Undo says so" "The clipboard is back as it was"
 close; invent "--ez paste true"; expect "Undo put the original back" "Pasted: clean."
 
 invent "--es texts '07400 123456|0121 234 5678' --es clipboard clean"
-swipe; expect "several numbers are listed" "Choose what to copy" "07400123456" "01212345678"
-press 01212345678; expect "one tap copies the chosen one" "Copied from the screen"
+swipe; hold; expect "several numbers are listed" "Choose what to copy" "07400123456" "01212345678"
+press 01212345678; hold; expect "one tap copies the chosen one" "Copied from the screen"
 close; invent "--ez paste true"; expect "the chosen one is on the clipboard" "Pasted: 01212345678."
 
 invent "--es texts 'No number here' --es clipboard '0121 234 5678'"
-swipe; expect "with no number the clipboard is cleaned" "Cleaned the clipboard" "01212345678"; close
+swipe; hold; expect "with no number the clipboard is cleaned" "Cleaned the clipboard" "01212345678"; close
 
 invent "--es texts 'No number here' --es clipboard clean"
-swipe; expect "nothing to clean" "Nothing to clean"; close
+swipe; hold; expect "nothing to clean" "Nothing to clean"; close
 
 invent "--es texts '07400 123456' --es clipboard '0121 234 5678'"
-swipe; expect "a recent clipboard is offered too" "Choose what to copy" "from the screen" "from the clipboard"; close
+swipe; hold; expect "a recent clipboard is offered too" "Choose what to copy" "from the screen" "from the clipboard"; close
 
 invent "--es texts '07400 123456' --es clipboard clean --ez keyboard true"
-swipe; expect "the panel shows while a keyboard is open" "Copied from the screen" "Close"; close
+swipe; hold; expect "the panel shows while a keyboard is open" "Copied from the screen" "Close"; close
 
 invent "--es texts 'No number here' --es clipboard ' invented secret ' --ez sensitive true"
-swipe; expect "a sensitive copy stays hidden" "Cleaned the clipboard" "Was: ••••"
+swipe; hold; expect "a sensitive copy stays hidden" "Cleaned the clipboard" "Was: ••••"
 press Undo; close; invent "--ez paste true"
 expect "Undo keeps the sensitive flag" "Pasted, sensitive:  invented secret ."
 
 invent "--es texts '07400 123456' --es clipboard clean"
-swipe; sleep 7
+swipe; sleep 3
 if read_phone | grep -qF "Copied from the screen"; then echo "FAILED: the panel closes by itself"; failed=1
 else echo "ok: the panel closes by itself"; fi
 
 # On one more format, one tap has to be enough, and a touch must not hold the panel open for good.
 invent "--es texts '07400 123456' --es clipboard clean"
-swipe; expect "another format is offered" "+447400123456"
-press +447400123456; sleep 7
+swipe; hold; expect "another format is offered" "+447400123456"
+close; swipe; press +447400123456; sleep 3
 if read_phone | grep -qF "Copied from the screen"; then echo "FAILED: a touched panel closes too"; failed=1
 else echo "ok: a touched panel closes too"; fi
 invent "--ez paste true"; expect "one tap changes the format" "Pasted: +447400123456."
 
 invent "--es texts '07400 123456' --es clipboard clean"
-swipe; expect "the panel has a settings button" "Settings"
+swipe; hold; expect "the panel has a settings button" "Settings"
 press Settings; sleep 0.5; expect "it opens the settings" "Just Fucking Copy" "Phone format"; close
 exit $failed

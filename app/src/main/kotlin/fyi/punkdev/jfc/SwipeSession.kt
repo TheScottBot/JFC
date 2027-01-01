@@ -181,6 +181,6 @@ class SwipeSession(context: Context) : VoiceInteractionSession(context), PanelAc
 
     private companion object {
         const val LONGEST_WAIT_MILLISECONDS = 1_500L
-        const val USUAL_CLOSING_DELAY_MILLISECONDS = 5_000
+        const val USUAL_CLOSING_DELAY_MILLISECONDS = 2_000
     }
 }

@@ -202,7 +202,7 @@ Done on 1 January 2027, on a Pixel 10 Pro with Android 17, API 37, build CP4A.26
   kept the assistant (`test/update.sh`). The swipe test had missed it, because it restarts JFC before each case.
 
 - **A touch held the panel open for good.** Found in use on 1 January 2027: one panel stayed for 76 seconds where
-  others closed after 5. A touch now starts the 5 seconds again. The same touch redrew the panel under the finger,
+  others closed after 5. A touch now starts the time again. The same touch redrew the panel under the finger,
   so the first tap on another format was lost. Both have tests.
 
 ### Readings of the specification
@@ -212,7 +212,7 @@ Done on 1 January 2027, on a Pixel 10 Pro with Android 17, API 37, build CP4A.26
 - **An extension on screen** causes a question, as it does on the clipboard.
 - **Sensitive text** is hidden completely. Showing the last four characters is for cards and IBANs, in CP3.
 - **Formatting alone** counts as something to clean.
-- **The panel closes** after 5 seconds, or longer where the person has asked Android for more time.
+- **The panel closes** after 2 seconds, chosen by the author on 1 January 2027 in place of 5, or longer where the person has asked Android for more time.
   A touch starts that again. A screen reader or a keyboard stops it until the next action.
 - **Settings are backed up** by Android. That setup was seen is not, as a new phone needs it again.
 
