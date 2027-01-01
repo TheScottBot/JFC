@@ -138,7 +138,8 @@ Phone number rules come from Google's
 [libphonenumber](https://github.com/google/libphonenumber). Checks on cards, IBANs
 and email addresses come from
 [Commons Validator](https://github.com/apache/commons-validator). Both are under
-Apache 2.0. The colours come from the Thyme theme in tfii.
+Apache 2.0. The colours come from the
+[Thyme theme](https://github.com/punkdev-fyi/thyme-theme), release 1.1.0.
 
 ## Licence
 

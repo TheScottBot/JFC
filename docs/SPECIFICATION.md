@@ -309,13 +309,13 @@ Assistant services stay bound while JFC holds the role. The always running part
 | [libphonenumber](https://github.com/google/libphonenumber) | `v9.0.46` | Apache 2.0 |
 | [Commons Validator](https://github.com/apache/commons-validator) | `1.11.0` | Apache 2.0 |
 | [ClearURLs rules](https://github.com/ClearURLs/Rules), `data.min.json` | commit `0024e1640fb7fe28be7309963685946e37e575dc` | LGPL 3.0 |
-| tfii, `shared/theme/thyme.json` | commit `18ce48f` | the author's own |
+| [Thyme theme](https://github.com/punkdev-fyi/thyme-theme), `thyme.json` | release `v1.1.0` | MIT |
 
 SHA-256 digests:
 
 ```text
 a5caba925ac314621c6f007bed3c9192bb20e225cec30571ab4a557e90683da1  data.min.json
-cd33c81b1d900a5d6bddf3553463e035cb46ddf77f6445c7e37bb5cb3b4b5c12  thyme.json
+b4044e0fa40fe2f25b95ebe333184c0ca1eed330245d2274e7a6b066668918ad  thyme.json
 ```
 
 - Both files are exact copies, and continuous integration checks their digests.
@@ -469,7 +469,8 @@ reserved for fiction, such as the one in section 5.1, serve as invalid ones.
 - The library versions in section 8 and the code in section 7 are implementation
   details, so they are no longer part of the contract. The rules in both sections
   still are.
-- The commits and digests of the two copied files in section 8 stay part of it. They
+- The versions and digests of the two copied files in section 8 stay part of it, and are
+  kept up to date there, so that they are written down once. They
   decide which links are cleaned and which colours are shown, and they prove that the
   copies are exact.
 
@@ -680,6 +681,8 @@ show one of.
   lost. They never say that a reset is done when it is not.
 - Setup covers four settings: the assistant, text from the screen, the
   swipe, and the power button.
+- The theme file comes from the Thyme theme's own repository, in place of tfii. Section 8
+  names the release. Every colour and size is the same as before.
 - Thyme has one set of colours, which are dark. They are used in both light and dark
   mode.
 
