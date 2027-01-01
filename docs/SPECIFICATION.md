@@ -3,6 +3,8 @@
 Version 2, dated 1 January 2027. Replaces version 1 of the same date, which
 existed only in conversation.
 
+Section 13 holds every change since. It replaces what it names.
+
 ## Applying the datum
 
 - **Datum:** engineering datum version 2, 20 September 2026.
@@ -451,6 +453,190 @@ CP0 code is discarded. Its findings are recorded and kept.
 
 Valid phone numbers in tests come from libphonenumber's own examples. Numbers
 reserved for fiction, such as the one in section 5.1, serve as invalid ones.
+
+## 13. Changes since version 2
+
+### 13.1 How this specification changes
+
+This specification is the contract of what JFC is. Where the software differs from
+it, that is a bug.
+
+- An issue is a contract of change. It leads to an addition here, or to a new
+  specification file beside this one, that describes the work in full.
+- Every change to behaviour, screens, styles or rules **MUST** be added in the same
+  commit as the change.
+- Implementation details do not belong here. Versions of tools and libraries are in
+  the build files, and why they changed is in the evaluation record.
+- Sections 1 to 12 stay as they were written. An addition names what it replaces,
+  and the newest one holds.
+- All specification files are read as one.
+
+All additions below are dated 1 January 2027.
+
+| Phase | State |
+|---|---|
+| CP0, CP1 | Done |
+| CP2, CP3 | Built. Their author gates are open |
+| CP4, CP5 | Not built. What only they describe is not yet expected of the software |
+
+### 13.2 Permission and assistant
+
+Replaces "request no permissions" in section 1, and "fails on any requested
+permission" in section 9.
+
+- JFC requests one permission, `READ_ASSIST_STRUCTURE_SCREEN_CONTENT`, and **MUST
+  NOT** request another. Without it Android 17 gives an assistant no screen text.
+  It is granted on install, with no prompt.
+- The test of the built app fails on any other permission.
+- Android resets two things when the assistant changes: whether the assistant may use
+  text from the screen, and what holding the power button does. JFC cannot prevent
+  that, so setup says so and opens both settings.
+- Android can forget the running assistant during an update. JFC **MUST** make it
+  reconnect after every update of itself.
+
+Covered by `test/apk.sh` and `test/update.sh`.
+
+### 13.3 What is read from the screen
+
+Replaces "only phone numbers are read from the screen" in section 4.1, and "it
+accepts phone numbers only" in section 7.
+
+| JFC finds | It does |
+|---|---|
+| One phone number or one time code on screen | Copies it clean, confirms briefly and closes |
+| Several results, of either kind | Lists them, and one tap copies the chosen one |
+| A result on screen, and a clipboard changed in the last minute that needs cleaning | Offers both, unless they give the same result |
+| Neither on screen | Cleans the clipboard |
+
+- Every other kind is still cleaned from the clipboard only.
+- A code that stands alone is read together with the text just before it. Emails often
+  print a code in bold, which makes it a text of its own.
+- A code on screen that is not certain is passed over, where the clipboard would cause
+  a question. Otherwise it would get in the way of a phone number.
+- Results of one kind that would copy the same text are one result, wherever they were
+  found.
+- A phone number inside other text on screen is certain. An extension still causes a
+  question.
+- A screen over a limit in section 4.2 is refused whole, because one cut short could
+  hide a second result. JFC then cleans the clipboard.
+- The panel says why when it used the clipboard because the app withheld its text,
+  the user has turned screen text off, or the screen is over a limit. It also says
+  when the clipboard is too long or could not be read.
+- An app that sends nothing within 1.5 seconds counts as withholding its text.
+
+Covered by `EveryKindTest`, `CornerSwipeTest` and `test/phone.sh`.
+
+### 13.4 What gets cleaned
+
+Adds to section 5.
+
+**Every kind**
+
+- A kind found inside longer text on the clipboard is not certain. The whole text,
+  trimmed, is offered beside it.
+- Once the whole text is certain to be one thing, other kinds found inside it are
+  dropped. The digits of an IBAN are not offered as a card.
+- Formatting alone counts as something to clean.
+- Text that is already clean still offers its other formats.
+
+**Phone numbers**
+
+- A home number is one with the home country's calling code. Jersey numbers get the
+  `0` form when the United Kingdom is home.
+- The home country comes from the SIM card, or else from the phone's language.
+
+**Cards and IBANs**
+
+- A card may be from any network. One that starts with 0 is not a card, because one in
+  ten foreign numbers dialled with `00` would pass the check digit.
+- Among other text, a card counts only in the groups that cards are printed in, or
+  with no spaces.
+- An IBAN may be written in small letters. The result is in capitals.
+
+**Sort codes**
+
+- The pairs are separated by spaces or by hyphens, not a mix. Six digits with no
+  separator are not a sort code.
+- One that could be a date, with the day, the month or the year first, causes a question
+  on its own. Inside other text it is left alone.
+
+**One time codes**
+
+- A code is 4 to 10 capitals and digits with at least one digit, or two groups of three
+  digits.
+- The code words are code, passcode, PIN, OTP and one time password. Sort code,
+  postcode, discount code and similar phrases do not count.
+- Prices, dates, links, phone numbers, network addresses and the last digits of a card
+  are not candidates.
+- One that looks like a year, or is in a text over 500 characters, is not certain.
+
+**Emails**
+
+- Two different addresses are not a match.
+- The rest of a `mailto:` link, such as its subject, is dropped.
+
+**Plain text**
+
+- Removing brackets removes the marks and keeps what they hold.
+- Invisible characters stay where they change what is seen, as in Persian, Hindi and
+  compound emoji.
+
+Covered by one test class for each recogniser, and by `EveryKindTest`.
+
+### 13.5 Panel
+
+Replaces "then closes after the system's recommended accessibility timeout unless
+touched" in section 6.1.
+
+- The panel closes by itself after 3 seconds, and fades for the last half second of
+  that. Where the user has asked Android for more time, it stays for that long.
+- A touch brings it back and starts the time again.
+- A screen reader or a keyboard holds it open until the next action. So do a question,
+  and the setting that keeps it open.
+- Where animations are turned off it does not fade.
+- Pressing outside the panel closes it.
+- From Android 13 the panel sits 112 dp above the bottom, clear of Android's own preview
+  of a copy.
+- From one and a half times the usual text size, its buttons are stacked.
+- If Android refuses to put the original clip back, the panel says so and keeps the
+  cleaned copy.
+
+Covered by `FadingClosingTimerTest`, `PanelControllerTest` and `test/phone.sh`.
+
+### 13.6 Sensitive text
+
+Adds to section 6.1.
+
+- Cards, IBANs, sort codes and one time codes are marked as sensitive when copied.
+- Cards and IBANs show their last four characters. Sort codes and one time codes show in
+  full, because their reader needs to check them.
+- Text that another app marked as sensitive stays marked and is hidden completely. A
+  card or an IBAN still shows its last four characters.
+- A copied text offered whole is as sensitive as what was found inside it. It is hidden
+  if that includes a card or an IBAN.
+
+Covered by `MaskingTest`, `DisclosureTest` and `EveryKindTest`.
+
+### 13.7 Settings, first run and look
+
+Adds to sections 6.2, 6.3 and 6.4.
+
+- Android may back up the settings. That setup was seen is not backed up, because a new
+  phone needs it again.
+- Setup covers four settings in place of two: the assistant, text from the screen, the
+  swipe, and the power button.
+- Thyme has one set of colours, which are dark. They are used in both light and dark
+  mode.
+
+### 13.8 Design
+
+Adds to section 7.
+
+- Letting another kind be read from the screen still takes one line, and no change to
+  `TextCleaner`. Reading codes well did need two general additions there: one result for
+  the same copied text, and the text before. Neither names a kind.
+- The code in section 7 shows the shape of the design. Its fields may grow without an
+  addition here.
 
 ## Appendix: checked and not checked
 
