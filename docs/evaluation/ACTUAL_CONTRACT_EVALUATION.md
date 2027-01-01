@@ -1,0 +1,75 @@
+# Evaluation record
+
+Applies specification version 2 and engineering datum version 2.
+
+## CP0: prove the corner swipe
+
+Recorded 1 January 2027. CP0 is **open**: the author gate has not been run.
+
+| Used | Version |
+|---|---|
+| Phone | Pixel 10 Pro, Android 17 (API 37), build CP4A.261205.008.B3, patch 2026-12-05 |
+| Google Contacts | 4.94.17.1045479007 |
+| Build | Android plugin 9.5.3, Gradle 9.9.4, platform 37, build tools 36.0.0 |
+| libphonenumber | 9.0.46 |
+| Platform source | Android SDK sources 37.0; AOSP `frameworks/base` branches `main` and `android17-release`; AOSP `packages/modules/Permission` branch `main` |
+
+The spike was a throwaway app, `fyi.punkdev.jfc.spike`, kept outside this repository.
+It logged counts, lengths and timings, never text.
+
+### Assumptions
+
+| Assumption in the specification | Result |
+|---|---|
+| No permission has to be requested | **False for apps targeting Android 17**, see below |
+| Android accepts an assistant with no voice features | **Partly.** It must name a speech recogniser, or it is rejected. A stub that refuses every request is enough |
+| The assistant window can read the clipboard | **True**, once the window has focus, 20 to 80 ms after the swipe in most runs |
+| Contacts shares its text with an assistant | **Not yet known.** No swipe on a contact has been made with a working build |
+
+### Screen text on Android 17
+
+Read from `VoiceInteractionManagerService` and `VoiceInteractionSessionConnection`, then run on
+the phone with invented screens showing one number, two numbers and none.
+
+| Build | Permission | Screen text | Screenshot also requested |
+|---|---|---|---|
+| Targets 37, `usesAssistData` only | None | None arrives | No |
+| Targets 37, also `usesAssistStructureScreenContent` | None | None arrives | No |
+| Targets 37, both attributes | `READ_ASSIST_STRUCTURE_SCREEN_CONTENT` | Arrives | No |
+| Targets 36 | None | Arrives | Yes, on every swipe |
+
+- The permission is a normal one: granted at install, with no prompt.
+- With text arriving, all three invented screens gave the right count. One number was on the
+  clipboard within 45 ms of the swipe.
+- Without the permission the system sends a structure with one empty view, not an error. An app
+  cannot tell this from a screen that has no text.
+
+### Other findings
+
+- **Switching assistant turned screen text off.** The setting read 1 before the switch and 0 after.
+  The system wrote it in the same moment as the new assistant. The user has to turn on
+  **Use text from screen**, so first run needs a third setting beside the two in section 6.3.
+  Platform source also offers `ACTION_REQUEST_READ_SCREEN_CONTEXT` to ask for this; not tried.
+- Taking the assistant role left the default speech recogniser alone. Platform source resets the
+  recogniser when the current assistant is uninstalled, so choose another assistant first.
+- A fallback to the clipboard looked exactly like success when the clipboard already held the
+  number. The panel has to say where a number came from.
+- On one swipe no answer about the screen arrived within 2 seconds, so a time limit is needed.
+- Android's documentation pages for assistants do not mention the recogniser, the attributes or the
+  permission. They were found in platform source.
+
+### Tests
+
+Six tests on invented screen text: one number, six ways of writing it including invisible
+characters, several, duplicates, none and a foreign number. Five were seen to fail before the code
+existed. The test for none passed from the start, so it was proven by planting a looser match,
+which it caught.
+
+### Still to do
+
+- The author gate: 20 swipes in a row on a contact, Circle to Search and the power button.
+- The datum's three reference repositories have not been read. That is owed before CP1.
+
+### Open decision
+
+How to get screen text on Android 17, given that section 1 forbids requesting any permission.
