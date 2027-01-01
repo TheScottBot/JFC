@@ -456,26 +456,22 @@ reserved for fiction, such as the one in section 5.1, serve as invalid ones.
 
 ## 13. Changes since version 2
 
-### 13.1 How this specification changes
+### 13.1 Datum, and how to read this section
 
-This specification is the contract of what JFC is. Where the software differs from
-it, that is a bug.
+Replaces the version in "Applying the datum".
 
-- An issue is a contract of change. It leads to an addition here, or to a new
-  specification file beside this one, that describes the work in full.
-- Every change to behaviour, screens, styles or rules **MUST** be added in the same
-  commit as the change.
-- Implementation details do not belong here. Versions of tools and libraries are in
-  the build files, and why they changed is in the evaluation record.
-- Sections 1 to 12 stay as they were written. An addition names what it replaces,
-  and the newest one holds.
-- All specification files are read as one.
+- **Datum:** [engineering datum](https://github.com/punkdev-fyi/datum) version 3,
+  1 January 2027. The optional modules, what goes beyond the datum and the
+  identifiers are unchanged.
+- Sections 1 to 12 stay as they were written. An addition names what it replaces.
+- The versions in section 8 and the code in section 7 are implementation details, so
+  they are no longer part of the contract. The rules in both sections still are.
 
-All additions below are dated 1 January 2027.
+All additions are dated 1 January 2027.
 
 | Phase | State |
 |---|---|
-| CP0, CP1 | Done |
+| CP0, CP1 | Built |
 | CP2, CP3 | Built. Their author gates are open |
 | CP4, CP5 | Not built. What only they describe is not yet expected of the software |
 
@@ -493,8 +489,6 @@ permission" in section 9.
   that, so setup says so and opens both settings.
 - Android can forget the running assistant during an update. JFC **MUST** make it
   reconnect after every update of itself.
-
-Covered by `test/apk.sh` and `test/update.sh`.
 
 ### 13.3 What is read from the screen
 
@@ -523,8 +517,6 @@ accepts phone numbers only" in section 7.
   the user has turned screen text off, or the screen is over a limit. It also says
   when the clipboard is too long or could not be read.
 - An app that sends nothing within 1.5 seconds counts as withholding its text.
-
-Covered by `EveryKindTest`, `CornerSwipeTest` and `test/phone.sh`.
 
 ### 13.4 What gets cleaned
 
@@ -581,8 +573,6 @@ Adds to section 5.
 - Invisible characters stay where they change what is seen, as in Persian, Hindi and
   compound emoji.
 
-Covered by one test class for each recogniser, and by `EveryKindTest`.
-
 ### 13.5 Panel
 
 Replaces "then closes after the system's recommended accessibility timeout unless
@@ -601,8 +591,6 @@ touched" in section 6.1.
 - If Android refuses to put the original clip back, the panel says so and keeps the
   cleaned copy.
 
-Covered by `FadingClosingTimerTest`, `PanelControllerTest` and `test/phone.sh`.
-
 ### 13.6 Sensitive text
 
 Adds to section 6.1.
@@ -615,8 +603,6 @@ Adds to section 6.1.
 - A copied text offered whole is as sensitive as what was found inside it. It is hidden
   if that includes a card or an IBAN.
 
-Covered by `MaskingTest`, `DisclosureTest` and `EveryKindTest`.
-
 ### 13.7 Settings, first run and look
 
 Adds to sections 6.2, 6.3 and 6.4.
@@ -627,16 +613,6 @@ Adds to sections 6.2, 6.3 and 6.4.
   swipe, and the power button.
 - Thyme has one set of colours, which are dark. They are used in both light and dark
   mode.
-
-### 13.8 Design
-
-Adds to section 7.
-
-- Letting another kind be read from the screen still takes one line, and no change to
-  `TextCleaner`. Reading codes well did need two general additions there: one result for
-  the same copied text, and the text before. Neither names a kind.
-- The code in section 7 shows the shape of the design. Its fields may grow without an
-  addition here.
 
 ## Appendix: checked and not checked
 

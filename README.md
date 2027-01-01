@@ -85,14 +85,15 @@ git config core.hooksPath .githooks
 They run the checks before each commit and push. They also want commit messages
 written as `type(scope): summary` with a short body, and refuse attribution lines.
 
-A change to behaviour, screens, styles or rules is written into the specification in
-the same commit. An issue asks for a change, and the specification then describes it
-in full.
+Work follows the [engineering datum](https://github.com/punkdev-fyi/datum). A change
+to what JFC does is written into the specification no later than the commit that
+makes it.
 
 | Where | What |
 |---|---|
 | `cleaning/` | The cleaning code. Pure Kotlin, so Android cannot creep in |
 | `app/` | The swipe, the panel, settings and setup |
+| `TESTING.md` | Every suite, what it covers and what only a person can check |
 | `test/` | `apk.sh` checks the built app. `phone.sh` tries the swipe on a phone, `update.sh` an update |
 | `docs/SPECIFICATION.md` | What JFC is. Anything it does differently is a bug |
 | `docs/evaluation/` | What was tried on a real phone, and what it showed |

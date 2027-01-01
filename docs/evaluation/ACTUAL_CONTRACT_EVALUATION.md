@@ -1,6 +1,7 @@
 # Evaluation record
 
 Applies specification version 2 and engineering datum version 2.
+(1 January 2027: now datum version 3. See the end.)
 
 ## CP0: prove the corner swipe
 
@@ -329,3 +330,21 @@ still slightly ahead of it.
 **Known gap:** GitHub's code scanning fails on the Kotlin code, because CodeQL 2.27.7 supports only versions below
 2.4.30. Its source already lists 2.5.0. Kotlin 2.4.21 would have been scanned and passes the same tests. The author
 chose to stay on 2.5.0 and wait, on 1 January 2027. Until a scan passes, no open alerts does not mean none were found.
+
+## Datum version 3
+
+Read on 1 January 2027 from <https://github.com/punkdev-fyi/datum> at commit `4c11720`, and compared with version 2 at
+`330036b`.
+
+| Asked by version 3 | In JFC |
+|---|---|
+| The three hooks, tracked and turned on | There, and the same as the template's but for its history baseline, two fixes and a longer hook test |
+| The hooks' checks in continuous integration, from the same scripts | There |
+| Commit message rules, with no credit to a tool | Enforced by `commit-msg` and in continuous integration |
+| `docs/SPECIFICATION.md` | There since the same day |
+| One worktree for each piece of work | Followed from this change on. Earlier work was done in the main checkout |
+| `TESTING.md` | Added with this change. Version 2 asked for it too |
+
+The template was read at its newest commit that day. It still has two faults that are fixed here: a build that fails
+without a word ends `pre-commit` before it gives a reason, and the hook tests accept any failure as a refusal. Both are
+for the template's owner. JFN was noted to have them in CP1.
