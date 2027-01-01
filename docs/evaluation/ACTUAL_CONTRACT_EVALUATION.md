@@ -325,3 +325,7 @@ still slightly ahead of it.
 | Size of the shrunk app | 478,668 bytes, from 478,252 |
 | Clean build | 9 seconds, from 8 |
 | Warnings | None. One about a future Gradle version is gone |
+
+**Known gap:** GitHub's code scanning fails on the Kotlin code, because CodeQL 2.27.7 supports only versions below
+2.4.30. Its source already lists 2.5.0. Kotlin 2.4.21 would have been scanned and passes the same tests. The author
+chose to stay on 2.5.0 and wait, on 1 January 2027. Until a scan passes, no open alerts does not mean none were found.
