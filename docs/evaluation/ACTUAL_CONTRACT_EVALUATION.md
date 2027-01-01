@@ -373,6 +373,33 @@ Not cleared. It needs a price copied from a real German site, and each extra way
 - Sharing from other apps. The request they send is checked.
 - Selections in other browsers, and any Android version but 17.
 
+## Specification and code compared
+
+Done on 1 January 2027, in both directions. Each rule went into the specification first, then a failing test, then the
+code.
+
+| Found | Now |
+|---|---|
+| A failure while cleaning was never shown or logged | The panel says so, and the log names the kind of failure |
+| The tile, share sheet and selection waited for focus with no limit | They go on after 1.5 seconds |
+| Undo was offered though the clipboard had never been read | It is offered only once it has been |
+| The notice about an unreadable setting was lost when a selection was replaced at once | It is kept until a screen has shown it |
+| A setting that could not be saved looked saved | The settings say that it may be lost |
+| Screen text arriving late could be used for the next swipe. Android reads it on a thread of its own, so nothing prevented it | It is dropped |
+| Volume up and down both held the panel open | The phone's own buttons no longer do |
+| The specification said that a clipboard that is too long is always mentioned | Only when the screen gave no result, as the code did. After a copy from the screen the notice would be untrue |
+
+| | |
+|---|---|
+| Tests | 394 passed, none skipped: 330 for cleaning and 64 for the app. 38 checks of the built app passed |
+| On the phone | 53 of 53 passed |
+| No focus, by hand | With the notification shade open, shared text was copied after 1.5 seconds, with the notice and no Undo |
+| Unreadable setting, by hand | One was planted. Replacing a selection left it in place, and the next panel gave the notice and removed it |
+| Quick swipes, by hand | Four in a row each used their own screen |
+
+**Not seen on the phone:** cleaning that fails, a disk that refuses to save, and a screen that arrives late. Only the
+tests show those.
+
 ## Kotlin 2.5.0
 
 Done on 1 January 2027, in place of 2.2.10. Versions before 2.4.20 can run code from a tampered build cache
