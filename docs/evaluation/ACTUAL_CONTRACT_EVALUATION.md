@@ -4,7 +4,7 @@ Applies specification version 2 and engineering datum version 2.
 
 ## CP0: prove the corner swipe
 
-Recorded 1 January 2027. CP0 is **open**: the author gate has not been run.
+Recorded 1 January 2027. CP0 is **closed**: the author cleared its gate the same day.
 
 | Used | Version |
 |---|---|
@@ -78,9 +78,21 @@ characters, several, duplicates, none and a foreign number. Five were seen to fa
 existed. The test for none passed from the start, so it was proven by planting a looser match,
 which it caught.
 
+### Author gate
+
+Cleared on 1 January 2027 on the author's word. What was written down is the author's message, not a log
+of each swipe:
+
+- 20 swipes worked.
+- Circle to Search works.
+- The power button works, after one change. Switching assistant reset what holding it does. Once the
+  author set it back, the phone kept to it and the corner swipe still worked.
+
+Section 1 says JFC must not affect the power button. The reset comes with changing assistant and JFC has no
+part in it after that, so first run in CP2 has to warn about it and show where to set it back.
+
 ### Still to do
 
-- The author gate: 20 swipes in a row on a contact, Circle to Search and the power button.
 - The datum's three reference repositories have not been read. That is owed before CP1.
 
 ### Decision on the permission
