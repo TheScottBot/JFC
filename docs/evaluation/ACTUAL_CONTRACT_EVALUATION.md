@@ -310,3 +310,18 @@ Not cleared. Only the author can say that the copy preview hides sensitive resul
 
 - Messages with real codes, which vary more than the invented ones.
 - Copy previews made by other phone makers, and any Android version but 17.
+
+## Kotlin 2.5.0
+
+Done on 1 January 2027, in place of 2.2.10. Versions before 2.4.20 can run code from a tampered build cache
+([GHSA-r937-wjx7-w2jp](https://github.com/advisories/GHSA-r937-wjx7-w2jp)), and 2.2.10 fully supports Gradle only up
+to 8.14. Kotlin 2.5.0 fully supports Gradle up to 9.8.1 and the Android plugin up to 9.4.1, so 9.9.4 and 9.5.3 are
+still slightly ahead of it.
+
+| Checked | Result |
+|---|---|
+| One compiler | Gradle uses 2.5.0 for both modules, in place of the 2.2.10 that the Android plugin asks for |
+| Code changes needed | None. 264 tests and 29 checks of the built app pass, and 35 of 35 on the phone |
+| Size of the shrunk app | 478,668 bytes, from 478,252 |
+| Clean build | 9 seconds, from 8 |
+| Warnings | None. One about a future Gradle version is gone |
