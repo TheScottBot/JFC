@@ -75,17 +75,21 @@ class PanelPresenter(private val themedContext: Context, private val host: Panel
         val newController = PanelController(destination, staysOpen, closingTimer, ::render)
         controller = newController
         decision = cleaningThread.submit {
-            try {
-                val made = makeDecision(setup.cleaner, loaded.preferences)
-                mainThread.post { show(made, newController) }
-            } catch (_: InterruptedException) {
-                Journal.note("stopped: the panel closed first")
-            }
+            val attempt = DecisionAttempt.of(Journal::warn) { makeDecision(setup.cleaner, loaded.preferences) }
+            mainThread.post { show(attempt, newController) }
+        }
+    }
+
+    private fun show(attempt: DecisionAttempt, decidedController: PanelController) {
+        if (decidedController !== controller) return
+        when (attempt) {
+            is DecisionAttempt.Made -> show(attempt.decision, decidedController)
+            DecisionAttempt.Failed -> decidedController.fail()
+            DecisionAttempt.Stopped -> Unit
         }
     }
 
     private fun show(made: SwipeDecision, decidedController: PanelController) {
-        if (decidedController !== controller) return
         val elapsed = SystemClock.elapsedRealtime() - startedAt
         val origins = made.readings.groupingBy { reading -> reading.origin }.eachCount()
         Journal.note("decided ${made.action} in $elapsed ms, found $origins, notices ${made.notices}")
@@ -147,7 +151,9 @@ class PanelPresenter(private val themedContext: Context, private val host: Panel
         cleaningThread.shutdownNow()
     }
 
-    private companion object {
-        const val USUAL_TIME_SHOWN_MILLISECONDS = 3_000
+    companion object {
+        /** How long to wait for focus or for the screen. Android does not say when neither is coming. */
+        const val LONGEST_WAIT_MILLISECONDS = 1_500L
+        private const val USUAL_TIME_SHOWN_MILLISECONDS = 3_000
     }
 }

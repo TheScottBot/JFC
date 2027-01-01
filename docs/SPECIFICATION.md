@@ -667,6 +667,20 @@ Adds to section 4.
 - No other app can make JFC change the clipboard without handing it the text.
 - The panel closes when its app goes out of sight.
 
+### 13.9 When something goes wrong
+
+Adds to sections 4 and 6.1.
+
+- If cleaning fails, the panel says that JFC could not clean the text. Nothing is copied
+  or replaced, and the clipboard stays as it was. The log names the kind of failure and
+  never holds the text.
+- Every way in waits at most 1.5 seconds for its window to get focus, which Android asks
+  for before it lets the clipboard be read. After that it goes on without the clipboard,
+  and the panel says that the clipboard could not be read. Replacing a selection does not
+  need the clipboard, so it goes on without saying so.
+- Undo is offered only once the clipboard has been read, because there is nothing to put
+  back before that.
+
 ## Appendix: checked and not checked
 
 | Claim | Status |

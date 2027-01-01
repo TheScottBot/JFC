@@ -18,6 +18,7 @@
     <string name="status_nothing_to_clean">Nothing to clean</string>
     <string name="status_undone">The clipboard is back as it was</string>
     <string name="status_undo_failed">Android would not put the clipboard back. The cleaned copy is still there.</string>
+    <string name="status_failed">JFC could not clean this. Nothing was changed.</string>
     <string name="origin_screen">%1$s, from the screen</string>
     <string name="origin_clipboard">%1$s, from the clipboard</string>
     <string name="origin_shared">%1$s, from what was shared</string>

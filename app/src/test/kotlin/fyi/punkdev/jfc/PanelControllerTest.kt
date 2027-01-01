@@ -13,7 +13,11 @@ import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
-private class DestinationDouble(private val canRestore: Boolean, override val closesPanel: Boolean = false) : TextDestination {
+private class DestinationDouble(
+    private val canRestore: Boolean,
+    override val closesPanel: Boolean = false,
+    override val hasOriginal: Boolean = true,
+) : TextDestination {
     val calls = mutableListOf<String>()
 
     override fun deliver(text: String, isSensitive: Boolean) {
@@ -171,5 +175,25 @@ class PanelControllerTest {
             .begin(SwipeDecision(SwipeAction.COPY, listOf(first), emptyList()))
         assertEquals(listOf("deliver first"), selection.calls)
         assertEquals(emptyList<PanelState>() to emptyList<String>(), states to closingTimer.calls)
+    }
+
+    @Test
+    fun `Undo is not offered where the original was never read`() {
+        controllerFor(SwipeAction.COPY, first, destination = DestinationDouble(canRestore = false, hasOriginal = false))
+        assertEquals(PanelStatus.COPIED to false, states.last().status to states.last().canUndo)
+    }
+
+    @Test
+    fun `cleaning that fails says so, copies nothing and closes by itself`() {
+        PanelController(destination, staysOpen = false, closingTimer, states::add).fail()
+        assertEquals(emptyList<String>(), destination.calls)
+        assertEquals(PanelState(PanelStatus.FAILED, closesByItself = true), states.last())
+        assertEquals(listOf("restart"), closingTimer.calls)
+    }
+
+    @Test
+    fun `cleaning that fails stays on show when the panel is set to stay open`() {
+        PanelController(destination, staysOpen = true, closingTimer, states::add).fail()
+        assertEquals(PanelState(PanelStatus.FAILED), states.last())
     }
 }

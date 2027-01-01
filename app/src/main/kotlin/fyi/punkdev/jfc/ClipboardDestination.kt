@@ -13,6 +13,7 @@ import fyi.punkdev.jfc.cleaning.ClipboardReading
 class ClipboardDestination(private val clipboard: ClipboardManager) : TextDestination {
     private var original: ClipData? = null
     private var isRead = false
+    override val hasOriginal get() = isRead
 
     /** Needs the panel to have focus: without it Android says the clipboard is empty. */
     fun readOriginal(now: Long): ClipboardReading? {

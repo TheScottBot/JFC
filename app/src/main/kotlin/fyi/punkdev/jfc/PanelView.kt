@@ -146,6 +146,7 @@ class PanelView(context: Context, private val actions: PanelActions) : FrameLayo
         PanelStatus.NOTHING_TO_CLEAN -> R.string.status_nothing_to_clean
         PanelStatus.UNDONE -> R.string.status_undone
         PanelStatus.UNDO_FAILED -> R.string.status_undo_failed
+        PanelStatus.FAILED -> R.string.status_failed
     }
 
     private fun wordsFor(notice: Notice): String = when (notice) {

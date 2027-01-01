@@ -6,6 +6,7 @@ import android.os.Bundle
 import android.service.voice.VoiceInteractionSession
 import android.view.ContextThemeWrapper
 import android.view.View
+import fyi.punkdev.jfc.PanelPresenter.Companion.LONGEST_WAIT_MILLISECONDS
 import fyi.punkdev.jfc.cleaning.ClipboardReading
 import fyi.punkdev.jfc.cleaning.CornerSwipe
 import fyi.punkdev.jfc.cleaning.Notice
@@ -95,9 +96,5 @@ class SwipeSession(context: Context) : VoiceInteractionSession(context), PanelHo
     private fun forgetSwipe() {
         swipe = null
         presenter.forget()
-    }
-
-    private companion object {
-        const val LONGEST_WAIT_MILLISECONDS = 1_500L
     }
 }

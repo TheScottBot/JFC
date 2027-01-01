@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.ClipboardManager
 import android.content.Intent
 import android.os.Bundle
+import fyi.punkdev.jfc.PanelPresenter.Companion.LONGEST_WAIT_MILLISECONDS
 import fyi.punkdev.jfc.cleaning.CleaningPreferences
 import fyi.punkdev.jfc.cleaning.ClipboardReading
 import fyi.punkdev.jfc.cleaning.ClipboardText
@@ -23,14 +24,32 @@ abstract class PanelActivity : Activity(), PanelHost {
     override fun onCreate(savedState: Bundle?) {
         super.onCreate(savedState)
         setContentView(presenter.view)
-        presenter.begin(showsReading = false)
+        begin()
     }
+
+    /** Stays out of sight until there is a result, so it must not wait for focus for ever. */
+    protected fun begin() {
+        presenter.begin(showsReading = false)
+        presenter.after(LONGEST_WAIT_MILLISECONDS) {
+            if (presenter.isDecided) return@after
+            Journal.warn("no focus within $LONGEST_WAIT_MILLISECONDS ms, clipboard not read")
+            decide(hasFocus = false)
+        }
+    }
+
+    final override fun focusGained() {
+        if (!presenter.isDecided) decide(hasFocus = true)
+    }
+
+    /** Without focus the clipboard cannot be read, but it can still be written. */
+    protected abstract fun decide(hasFocus: Boolean)
 
     override fun close() = finish()
 
     /** Once it is out of sight its text is let go of, and it would be out of date on coming back. */
     override fun onStop() {
         super.onStop()
+        presenter.forget()
         finish()
     }
 
@@ -45,18 +64,20 @@ class ClipboardActivity : PanelActivity() {
     /** The tile was pressed again before the panel closed. */
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        presenter.begin(showsReading = false)
+        begin()
         if (presenter.view.hasWindowFocus()) focusGained()
     }
 
-    override fun focusGained() {
-        if (presenter.isDecided) return
-        val reading = clipboard.readOriginal(System.currentTimeMillis())
-        presenter.decide(clipboard) { cleaner, preferences -> decide(reading, cleaner, preferences) }
+    override fun decide(hasFocus: Boolean) {
+        val reading = if (hasFocus) clipboard.readOriginal(System.currentTimeMillis()) else null
+        val unread = listOfNotNull(Notice.CLIPBOARD_UNREAD.takeIf { !hasFocus })
+        presenter.decide(clipboard) { cleaner, preferences ->
+            if (reading == null) SwipeDecision(SwipeAction.NOTHING, emptyList(), unread)
+            else decide(reading, cleaner, preferences)
+        }
     }
 
-    private fun decide(reading: ClipboardReading?, cleaner: TextCleaner, preferences: CleaningPreferences): SwipeDecision {
-        if (reading == null) return SwipeDecision(SwipeAction.NOTHING, emptyList(), emptyList())
+    private fun decide(reading: ClipboardReading, cleaner: TextCleaner, preferences: CleaningPreferences): SwipeDecision {
         val source = ClipboardText(reading.text, reading.hasFormatting)
         return SingleText(cleaner).decide(source, Origin.CLIPBOARD, reading.isSensitive, preferences)
     }
@@ -64,18 +85,20 @@ class ClipboardActivity : PanelActivity() {
 
 /** Cleans text that another app shared or has selected. */
 class HandedTextActivity : PanelActivity() {
-    override fun focusGained() {
-        if (presenter.isDecided) return
+    override fun decide(hasFocus: Boolean) {
         val handed = HandedText.from(
             intent.action,
             intent.getBooleanExtra(Intent.EXTRA_PROCESS_TEXT_READONLY, false),
         ) { name -> intent.getCharSequenceExtra(name)?.toString() } ?: return finish()
         val isReplaced = handed.origin == Origin.REPLACED_SELECTION
         // What is on the clipboard is only read so that Undo can put it back.
-        if (!isReplaced) clipboard.readOriginal(System.currentTimeMillis())
+        if (!isReplaced && hasFocus) clipboard.readOriginal(System.currentTimeMillis())
+        val unread = listOfNotNull(Notice.CLIPBOARD_UNREAD.takeIf { !isReplaced && !hasFocus })
         presenter.decide(if (isReplaced) SelectionDestination(this) else clipboard) { cleaner, preferences ->
-            if (handed.text == null) SwipeDecision(SwipeAction.NOTHING, emptyList(), listOf(Notice.TEXT_MISSING))
-            else SingleText(cleaner).decide(GivenText(handed.text, isReplaced), handed.origin, isSensitive = false, preferences)
+            val decision =
+                if (handed.text == null) SwipeDecision(SwipeAction.NOTHING, emptyList(), listOf(Notice.TEXT_MISSING))
+                else SingleText(cleaner).decide(GivenText(handed.text, isReplaced), handed.origin, isSensitive = false, preferences)
+            decision.copy(notices = decision.notices + unread)
         }
     }
 }
@@ -83,6 +106,7 @@ class HandedTextActivity : PanelActivity() {
 /** Puts the result in place of the selection, in the app it came from. The clipboard is left alone. */
 private class SelectionDestination(private val activity: Activity) : TextDestination {
     override val closesPanel = true
+    override val hasOriginal = false
 
     override fun deliver(text: String, isSensitive: Boolean) {
         activity.setResult(Activity.RESULT_OK, Intent().putExtra(Intent.EXTRA_PROCESS_TEXT, text))

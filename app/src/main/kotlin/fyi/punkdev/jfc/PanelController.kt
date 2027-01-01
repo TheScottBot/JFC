@@ -11,6 +11,9 @@ interface TextDestination {
     /** True where taking the result ends everything, as Undo then belongs to the app it went to. */
     val closesPanel: Boolean get() = false
 
+    /** False until the original has been read, as there is nothing to put back before that. */
+    val hasOriginal: Boolean
+
     fun deliver(text: String, isSensitive: Boolean)
 
     /** Returns false when Android refuses to put the original back. */
@@ -23,7 +26,7 @@ interface ClosingTimer {
     fun stop()
 }
 
-enum class PanelStatus { READING, COPIED, CHOOSE, NOTHING_TO_CLEAN, UNDONE, UNDO_FAILED }
+enum class PanelStatus { READING, COPIED, CHOOSE, NOTHING_TO_CLEAN, UNDONE, UNDO_FAILED, FAILED }
 
 data class PanelState(
     val status: PanelStatus,
@@ -56,6 +59,9 @@ class PanelController(
         }
     }
 
+    /** Cleaning went wrong, so there is nothing to offer and nothing was changed. */
+    fun fail() = update(PanelState(PanelStatus.FAILED, closesByItself = !staysOpen))
+
     fun choose(reading: Reading, form: CleanedForm) {
         destination.deliver(form.text, reading.recognition.isSensitive)
         if (destination.closesPanel) return
@@ -64,7 +70,7 @@ class PanelController(
                 status = PanelStatus.COPIED,
                 readings = listOf(reading),
                 chosenForm = form,
-                canUndo = true,
+                canUndo = destination.hasOriginal,
                 closesByItself = !staysOpen,
             ),
         )
