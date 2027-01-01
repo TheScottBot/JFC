@@ -24,7 +24,7 @@ It logged counts, lengths and timings, never text.
 | No permission has to be requested | **False for apps targeting Android 17**, see below |
 | Android accepts an assistant with no voice features | **Partly.** It must name a speech recogniser, or it is rejected. A stub that refuses every request is enough |
 | The assistant window can read the clipboard | **True**, once the window has focus, 20 to 80 ms after the swipe in most runs |
-| Contacts shares its text with an assistant | **Not yet known.** No swipe on a contact has been made with a working build |
+| Contacts shares its text with an assistant | **Not yet known.** No swipe on a contact has been made with a working build. (Later on 1 January 2027: **true** on this phone, see the first real screens) |
 
 ### Screen text on Android 17
 
@@ -43,6 +43,19 @@ the phone with invented screens showing one number, two numbers and none.
   clipboard within 45 ms of the swipe.
 - Without the permission the system sends a structure with one empty view, not an error. An app
   cannot tell this from a screen that has no text.
+
+### First real screens
+
+Swiped by the author on 1 January 2027, with the build that targets 37 and declares the permission.
+The log shows each number came from the screen, not the clipboard.
+
+| Screen | Swipes | Pieces of text | Numbers found | Swipe to clipboard |
+|---|---|---|---|---|
+| A contact | 1 | 18 | 1 | 26 ms |
+| A notes app | 2 | 2 | 1 each time | 9 and 29 ms |
+
+The author reported that both worked. Which screen was which comes from the author's account, because
+the log does not name apps.
 
 ### Other findings
 
@@ -70,6 +83,8 @@ which it caught.
 - The author gate: 20 swipes in a row on a contact, Circle to Search and the power button.
 - The datum's three reference repositories have not been read. That is owed before CP1.
 
-### Open decision
+### Decision on the permission
 
-How to get screen text on Android 17, given that section 1 forbids requesting any permission.
+Settled by the author on 1 January 2027: JFC declares `READ_ASSIST_STRUCTURE_SCREEN_CONTENT` and targets
+Android 17. Targeting Android 16 was turned down. `IMPLEMENTATION_DEVIATIONS.md` holds the departure from
+section 1.
