@@ -7,7 +7,7 @@ import com.google.i18n.phonenumbers.Phonenumber.PhoneNumber
 
 /** Every dialling rule comes from libphonenumber. This only strips punctuation and swaps the plus for 00. */
 class PhoneNumberRecogniser : Recogniser {
-    override val kind = ContentKind("phone-number")
+    override val kind = KIND
     override val options = listOf(format, homeCountry, foreignFormat)
 
     override fun recognise(capturedText: NormalisedText, preferences: CleaningPreferences): List<Recognition> {
@@ -19,12 +19,25 @@ class PhoneNumberRecogniser : Recogniser {
             .map { match ->
                 Recognition(
                     kind,
-                    formsOf(match.number(), homeRegion, preferences),
+                    original = match.rawString(),
+                    forms = formsOf(match.number(), homeRegion, preferences),
                     // No format can hold an extension, so losing one is for the user to accept.
-                    isCertain = match.covers(candidateText) && !match.number().hasExtension(),
+                    isCertain = (capturedText.isExcerpt || match.covers(candidateText)) && !match.number().hasExtension(),
                     isSensitive = false,
                 )
             }
+    }
+
+    override fun exampleFor(option: CleaningOption, preferences: CleaningPreferences): String {
+        val homeRegion = homeRegionFrom(preferences)
+        if (option != foreignFormat) {
+            library.getExampleNumber(homeRegion)?.let { homeNumber ->
+                return library.format(homeNumber, PhoneNumberFormat.NATIONAL)
+            }
+        }
+        val isAmericanHome = library.getCountryCodeForRegion(homeRegion) == library.getCountryCodeForRegion("US")
+        val foreignNumber = library.getExampleNumber(if (isAmericanHome) "GB" else "US")
+        return library.format(foreignNumber, PhoneNumberFormat.INTERNATIONAL)
     }
 
     private fun homeRegionFrom(preferences: CleaningPreferences): String? {
@@ -59,6 +72,8 @@ class PhoneNumberRecogniser : Recogniser {
     private fun PhoneNumberMatch.covers(text: String): Boolean = start() == 0 && end() == text.length
 
     companion object {
+        val KIND = ContentKind("phone-number")
+
         const val ZERO = "0"
         const val PLUS = "+"
         const val DOUBLE_ZERO = "00"

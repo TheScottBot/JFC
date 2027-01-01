@@ -2,7 +2,7 @@ package fyi.punkdev.jfc.cleaning
 
 /** Recognises any text at all, so it only speaks for text that nothing else claims. */
 class PlainTextRecogniser : Recogniser {
-    override val kind = ContentKind("plain-text")
+    override val kind = KIND
     override val options = listOf(brackets, quotes, lineBreaks)
 
     override fun recognise(capturedText: NormalisedText, preferences: CleaningPreferences): List<Recognition> {
@@ -20,8 +20,21 @@ class PlainTextRecogniser : Recogniser {
             CleanedForm(NO_SPACES, SeparatorRemover.withoutSpaces(cleanedText)),
         )
         return listOf(
-            Recognition(kind, forms.distinctBy { form -> form.text }, isCertain = true, isSensitive = false),
+            Recognition(
+                kind,
+                original = capturedText.text,
+                forms = forms.distinctBy { form -> form.text },
+                isCertain = true,
+                isSensitive = false,
+            ),
         )
+    }
+
+    override fun exampleFor(option: CleaningOption, preferences: CleaningPreferences): String = when (option) {
+        brackets -> "a (b)"
+        quotes -> "\u201ca\u201d"
+        lineBreaks -> "a\nb"
+        else -> " a "
     }
 
     // Splitting stays quick on a long run of spaces, where one pattern for a break and its spaces does not.
@@ -29,6 +42,8 @@ class PlainTextRecogniser : Recogniser {
         text.split(lineBreak).map { line -> line.trim() }.filter { line -> line.isNotEmpty() }.joinToString(" ")
 
     companion object {
+        val KIND = ContentKind("plain-text")
+
         const val CLEANED = "cleaned"
         const val NO_SPACES = "no-spaces"
 

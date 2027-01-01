@@ -14,7 +14,7 @@ private class InventedRecogniser(identifier: String, vararg certainties: Boolean
     override val kind = ContentKind(identifier)
     override val options = emptyList<CleaningOption>()
     val recognitions = certainties.mapIndexed { index, isCertain ->
-        Recognition(kind, listOf(CleanedForm("only", "$identifier $index")), isCertain, isSensitive = false)
+        Recognition(kind, original = "", listOf(CleanedForm("only", "$identifier $index")), isCertain, isSensitive = false)
     }
     var wasAsked = false
 
@@ -22,6 +22,8 @@ private class InventedRecogniser(identifier: String, vararg certainties: Boolean
         wasAsked = true
         return recognitions
     }
+
+    override fun exampleFor(option: CleaningOption, preferences: CleaningPreferences): String = "sample"
 }
 
 class TextCleanerTest {
@@ -40,10 +42,19 @@ class TextCleanerTest {
         vararg recognisers: Recogniser,
         text: String = " some text ",
         preferences: CleaningPreferences = preferencesWith(),
-    ) = TextCleaner(recognisers.toList(), plainText).clean(text, preferences)
+        source: TextSource = ClipboardText(text),
+    ) = withoutOriginals(TextCleaner(recognisers.toList(), plainText).clean(source, preferences))
+
+    /** These tests are about the outcome, so the text as it was written is left out of the comparison. */
+    private fun withoutOriginals(outcome: CleaningOutcome): CleaningOutcome = when (outcome) {
+        is Apply -> Apply(outcome.recognition.copy(original = ""))
+        is Ask -> Ask(outcome.recognitions.map { recognition -> recognition.copy(original = "") })
+        is NothingToClean -> NothingToClean(outcome.recognition?.copy(original = ""))
+        is TooLong -> TooLong
+    }
 
     private fun plainRecognitionOf(text: String) =
-        plainText.recognise(checkNotNull(NormalisedText.from(text)), preferencesWith()).single()
+        plainText.recognise(checkNotNull(NormalisedText.from(text)), preferencesWith()).single().copy(original = "")
 
     @Test
     fun `one certain match is applied`() {
@@ -68,7 +79,7 @@ class TextCleanerTest {
     @Test
     fun `an uncertain match is never applied, even with nothing beside it`() {
         val unsure = InventedRecogniser("unsure", false)
-        val outcome = TextCleaner(listOf(unsure), fallback = silent).clean("some text", preferencesWith())
+        val outcome = TextCleaner(listOf(unsure), fallback = silent).clean(ClipboardText("some text"), preferencesWith())
         assertEquals(Ask(unsure.recognitions), outcome)
     }
 
@@ -116,6 +127,12 @@ class TextCleanerTest {
     }
 
     @Test
+    fun `text that is clean already is still delivered when it came from elsewhere or had formatting`() {
+        val formatted = ClipboardText("some text", hasFormatting = true)
+        assertEquals(Apply(plainRecognitionOf("some text")), clean(silent, source = formatted))
+    }
+
+    @Test
     fun `text that is clean already says so and keeps its other forms`() {
         assertEquals(NothingToClean(plainRecognitionOf("some text")), clean(silent, text = "some text"))
     }
@@ -139,7 +156,7 @@ class TextCleanerTest {
     @Test
     fun `every kind together cleans a number, asks about a sentence and leaves an invalid number as text`() {
         fun defaultsOf(text: String): Pair<String?, List<String>> {
-            val outcome = TextCleaner.withEveryKind().clean(text, preferencesWith())
+            val outcome = TextCleaner.withEveryKind().clean(ClipboardText(text), preferencesWith())
             val recognitions = when (outcome) {
                 is Apply -> listOf(outcome.recognition)
                 is Ask -> outcome.recognitions

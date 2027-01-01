@@ -9,6 +9,7 @@ data class CleanedForm(val identifier: String, val text: String)
 
 data class Recognition(
     val kind: ContentKind,
+    val original: String, // As it was written, to show beside the result.
     val forms: List<CleanedForm>, // The user's default comes first.
     val isCertain: Boolean,
     val isSensitive: Boolean,
@@ -20,4 +21,7 @@ interface Recogniser {
     val options: List<CleaningOption>
 
     fun recognise(capturedText: NormalisedText, preferences: CleaningPreferences): List<Recognition>
+
+    /** A sample on which the choices of [option] differ. It also serves this kind's handling option. */
+    fun exampleFor(option: CleaningOption, preferences: CleaningPreferences): String
 }

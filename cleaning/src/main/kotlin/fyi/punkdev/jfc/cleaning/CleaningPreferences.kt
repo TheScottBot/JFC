@@ -37,6 +37,9 @@ class CleaningPreferences(val phoneRegion: String?, private val choices: Map<Cle
         return KindHandling.entries.single { handling -> handling.choice == handlingChoice }
     }
 
+    fun with(option: CleaningOption, choice: String): CleaningPreferences =
+        CleaningPreferences(phoneRegion, choices + (option to choice))
+
     fun withDefaultsFor(options: List<CleaningOption>): CleaningPreferences =
         CleaningPreferences(phoneRegion, choices - options.toSet())
 }

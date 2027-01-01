@@ -1,41 +1,60 @@
 package fyi.punkdev.jfc.cleaning
 
 sealed interface CleaningOutcome {
+    /** Everything there is to offer, the best first. */
+    val recognitions: List<Recognition>
+
     /** One certain match, to be delivered in its first form. */
-    data class Apply(val recognition: Recognition) : CleaningOutcome
+    data class Apply(val recognition: Recognition) : CleaningOutcome {
+        override val recognitions get() = listOf(recognition)
+    }
 
     /** More than one plausible reading, or a kind set to ask first. Nothing changes until the user chooses. */
-    data class Ask(val recognitions: List<Recognition>) : CleaningOutcome
+    data class Ask(override val recognitions: List<Recognition>) : CleaningOutcome
 
     /** The text is clean already. [recognition] still offers its other forms, and is null for blank text. */
-    data class NothingToClean(val recognition: Recognition?) : CleaningOutcome
+    data class NothingToClean(val recognition: Recognition?) : CleaningOutcome {
+        override val recognitions get() = listOfNotNull(recognition)
+    }
 
     /** Refused whole, because cleaning part of a text would lose the rest. */
-    data object TooLong : CleaningOutcome
+    data object TooLong : CleaningOutcome {
+        override val recognitions get() = emptyList<Recognition>()
+    }
 }
 
 /** Turns every match into one outcome. [fallback] speaks only when no recogniser is certain. */
 class TextCleaner(private val recognisers: List<Recogniser>, private val fallback: Recogniser) {
+    val everyRecogniser: List<Recogniser> = recognisers + fallback
+
     init {
-        val kinds = (recognisers + fallback).map { recogniser -> recogniser.kind }
+        val kinds = everyRecogniser.map { recogniser -> recogniser.kind }
         require(kinds.distinct() == kinds) { "two recognisers claim one kind" }
     }
 
-    fun clean(capturedText: String, preferences: CleaningPreferences): CleaningOutcome {
-        val normalisedText = NormalisedText.from(capturedText) ?: return CleaningOutcome.TooLong
+    fun clean(source: TextSource, preferences: CleaningPreferences): CleaningOutcome {
+        if (source.texts.size > TextSource.MAXIMUM_TEXTS) return CleaningOutcome.TooLong
+        // One text over the limit refuses them all. It may hold another match, so the rest would look certain.
+        val normalisedTexts = source.texts.map { text ->
+            NormalisedText.from(text, source.isExcerpt) ?: return CleaningOutcome.TooLong
+        }
         val recognitions = recognisers
+            .filter { recogniser -> source.accepts(recogniser) }
             .filter { recogniser -> preferences.handlingOf(recogniser.kind) != KindHandling.LEAVE_ALONE }
-            .flatMap { recogniser -> recogniser.recognise(normalisedText, preferences) }
+            .flatMap { recogniser -> normalisedTexts.flatMap { text -> recogniser.recognise(text, preferences) } }
             .sortedWith(mostCertainFirst)
+            // The same result written differently in two places is one result.
+            .distinctBy { recognition -> recognition.kind to recognition.forms }
         val candidates =
             if (recognitions.any { recognition -> recognition.isCertain }) recognitions
-            else recognitions + fallbackRecognitions(normalisedText, preferences)
+            else recognitions + fallbackRecognitions(source, normalisedTexts, preferences)
 
         val onlyCandidate = candidates.singleOrNull()
         return when {
             candidates.isEmpty() -> CleaningOutcome.NothingToClean(null)
             onlyCandidate == null || needsQuestion(onlyCandidate, preferences) -> CleaningOutcome.Ask(candidates)
-            onlyCandidate.forms.first().text == capturedText -> CleaningOutcome.NothingToClean(onlyCandidate)
+            source.isReplaced && source.texts == listOf(onlyCandidate.forms.first().text) ->
+                CleaningOutcome.NothingToClean(onlyCandidate)
             else -> CleaningOutcome.Apply(onlyCandidate)
         }
     }
@@ -44,10 +63,19 @@ class TextCleaner(private val recognisers: List<Recogniser>, private val fallbac
         !recognition.isCertain || preferences.handlingOf(recognition.kind) == KindHandling.ASK_FIRST
 
     /** Leaving the fallback alone skips its options. What is left is the core cleaning, which is always on. */
-    private fun fallbackRecognitions(text: NormalisedText, preferences: CleaningPreferences): List<Recognition> {
+    private fun fallbackRecognitions(
+        source: TextSource,
+        texts: List<NormalisedText>,
+        preferences: CleaningPreferences,
+    ): List<Recognition> {
+        if (!source.accepts(fallback)) return emptyList()
         val isLeftAlone = preferences.handlingOf(fallback.kind) == KindHandling.LEAVE_ALONE
-        return fallback.recognise(text, if (isLeftAlone) preferences.withDefaultsFor(fallback.options) else preferences)
+        val fallbackPreferences = if (isLeftAlone) preferences.withDefaultsFor(fallback.options) else preferences
+        return texts.flatMap { text -> fallback.recognise(text, fallbackPreferences) }
     }
+
+    private fun TextSource.accepts(recogniser: Recogniser): Boolean =
+        acceptedKinds?.contains(recogniser.kind) ?: true
 
     companion object {
         // By kind as well, so the order the recognisers were registered in never shows.

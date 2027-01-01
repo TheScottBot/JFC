@@ -1,12 +1,15 @@
 package fyi.punkdev.jfc.cleaning
 
-/** Captured text within the length limit, without invisible characters or unusual spaces. */
-class NormalisedText private constructor(val text: String) {
+/**
+ * Captured text within the length limit, without invisible characters or unusual spaces. [isExcerpt] is true where
+ * a match is expected to sit among other text.
+ */
+class NormalisedText private constructor(val text: String, val isExcerpt: Boolean) {
     companion object {
         const val MAXIMUM_LENGTH = 10_000
 
         /** Returns null, rather than part of the text, when it is over [MAXIMUM_LENGTH]. */
-        fun from(capturedText: String): NormalisedText? {
+        fun from(capturedText: String, isExcerpt: Boolean = false): NormalisedText? {
             if (capturedText.length > MAXIMUM_LENGTH) return null
             return NormalisedText(
                 capturedText
@@ -14,6 +17,7 @@ class NormalisedText private constructor(val text: String) {
                     .replace(strayJoiner, "")
                     .replace(invisibleCharacter, "")
                     .replace(unusualSpace, " "),
+                isExcerpt,
             )
         }
 
