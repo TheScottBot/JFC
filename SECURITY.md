@@ -3,7 +3,7 @@
 ## Reporting a vulnerability
 
 Report it privately at
-<https://github.com/TheScottBot/JFC/security/advisories/new>, or with "Report a
+<https://github.com/punkdev-fyi/JFC/security/advisories/new>, or with "Report a
 vulnerability" on the repository's Security tab. Please do not open a public
 issue for it.
 
