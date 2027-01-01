@@ -42,8 +42,8 @@ on the phone or read from it, and its clipboard is left alone. It refuses a GIF 
 
 - JFC's own: the panel, its words, and the formats it offers.
 - Drawn or invented: the phone, the contact, the finger, Android's preview of the copy, and the form.
-- Changed: the digits. JFC passes over the numbers Ofcom keeps for drama, so it decides on one it accepts, and 07700 900123
-  is then put in its place.
+- Changed: the digits. JFC passes over the numbers Ofcom keeps for drama, so it decides on one it accepts, and
+  +44 7700 900123 is then put in its place.
 
 ## Where things are
 

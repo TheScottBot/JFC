@@ -76,7 +76,7 @@ class DemoScene(private val panel: DemoPanel) {
         canvas.words("Book a table", 24f, 102f, 29f, INK, isBold = true)
         canvas.words("Saturday, 7 pm, two people", 24f, 130f, 17f, FAINT)
         field(canvas, 166f, "Name", NAME, isChosen = false)
-        field(canvas, 282f, "Phone number, with no spaces", shot.pasted, shot.isPhoneFieldChosen)
+        field(canvas, 282f, "Phone number, starting with 0", shot.pasted, shot.isPhoneFieldChosen)
         if (shot.pasted.isNotEmpty()) tick(canvas, SCREEN_WIDTH - 52, FIELD_MIDDLE)
         val isReady = shot.pasted.isNotEmpty()
         canvas.box(24f, 392f, SCREEN_WIDTH - 48, 54f, 27f, if (isReady) ACCENT else DISABLED)

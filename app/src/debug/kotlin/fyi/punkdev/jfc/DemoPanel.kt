@@ -72,10 +72,10 @@ class DemoPanel(context: Context, private val width: Int, private val height: In
         )
     }
 
-    /** Leaves out the first 0, which the other formats do not have. */
+    /** Changes only the digits that every format has, with or without the space between them. */
     private fun changed(text: String): String = text
-        .replace(ACCEPTED_NUMBER.drop(1), NUMBER.drop(1))
-        .replace(ACCEPTED_NUMBER.drop(1).replace(" ", ""), NUMBER.drop(1).replace(" ", ""))
+        .replace(ACCEPTED_DIGITS, DIGITS)
+        .replace(ACCEPTED_DIGITS.replace(" ", ""), DIGITS.replace(" ", ""))
 
     private inner class Kept : TextDestination {
         override val hasOriginal = true
@@ -104,7 +104,9 @@ class DemoPanel(context: Context, private val width: Int, private val height: In
 
     companion object {
         /** From the range Ofcom keeps for drama. */
-        const val NUMBER = "07700 900123"
-        private const val ACCEPTED_NUMBER = "07400 123456"
+        private const val DIGITS = "7700 900123"
+        private const val ACCEPTED_DIGITS = "7400 123456"
+        const val NUMBER = "+44 $DIGITS"
+        private const val ACCEPTED_NUMBER = "+44 $ACCEPTED_DIGITS"
     }
 }

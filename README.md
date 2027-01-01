@@ -5,11 +5,13 @@
 Just Fucking Copy. Swipe in from a bottom corner on Android and the phone number
 on screen lands on your clipboard, without the spaces that web forms refuse.
 
-<img src="docs/images/jfc-demo.gif" width="400" alt="A contact shows the number 07700 900123, with a space. A swipe in from the bottom corner opens JFC's panel, which says it copied 07700900123. The number is then pasted into a booking form, which accepts it.">
+<p align="center">
+<img src="docs/images/jfc-demo.gif" width="400" alt="A contact shows the number +44 7700 900123, with spaces. A swipe in from the bottom corner opens JFC's panel, which says it copied 07700900123. The number is then pasted into a booking form, which accepts it.">
+</p>
 
-*A demonstration with an invented contact. The panel is drawn by JFC's own code; the
+<p align="center"><em>A demonstration with an invented contact. The panel is drawn by JFC's own code; the
 phone, the contact, the swipe and the form around it are drawn too. JFC passes over
-numbers like this one, which are kept for drama, so the panel is given it.*
+numbers like this one, which are kept for drama, so the panel is given it.</em></p>
 
 **There is no release yet.** JFC supports Android 10 and later, but has only been
 tried on a Pixel 10 Pro with Android 17.

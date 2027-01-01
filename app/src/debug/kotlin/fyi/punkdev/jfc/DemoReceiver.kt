@@ -45,7 +45,7 @@ class DemoReceiver : BroadcastReceiver() {
     }
 
     private fun play(panel: DemoPanel, show: (DemoShot) -> Unit) {
-        show(DemoShot("Some forms refuse that space", 2_000))
+        show(DemoShot("Some forms refuse the +44 and spaces", 2_000))
 
         val swipe = "Swipe in from a bottom corner"
         val places = List(8) { step -> DemoScene.SCREEN_WIDTH - 8 - step * 17f to DemoScene.SCREEN_HEIGHT - 8 - step * 19f }
@@ -64,6 +64,6 @@ class DemoReceiver : BroadcastReceiver() {
         show(DemoShot(paste, 350, showsForm = true, isPhoneFieldChosen = true, finger = field))
         show(DemoShot(paste, 700, showsForm = true, isPhoneFieldChosen = true, offersPaste = true))
         show(DemoShot(paste, 350, showsForm = true, isPhoneFieldChosen = true, offersPaste = true, finger = listOf(330f to 284f)))
-        show(DemoShot("No spaces, no retyping", 3_000, showsForm = true, isPhoneFieldChosen = true, pasted = panel.copied))
+        show(DemoShot("No +44, no spaces, no retyping", 3_000, showsForm = true, isPhoneFieldChosen = true, pasted = panel.copied))
     }
 }
