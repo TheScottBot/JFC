@@ -42,6 +42,14 @@ class SwipeSession(context: Context) : VoiceInteractionSession(context), PanelAc
     private val setup = CleaningSetup(context)
     private val panel by lazy { PanelView(themedContext, this) }
     private val closePanel = Runnable { close() }
+    private val closingTimer = object : ClosingTimer {
+        override fun restart() {
+            stop()
+            mainThread.postDelayed(closePanel, closingDelay())
+        }
+
+        override fun stop() = mainThread.removeCallbacks(closePanel)
+    }
     private var swipe: PendingSwipe? = null
 
     override fun onCreateContentView(): View = panel
@@ -113,17 +121,13 @@ class SwipeSession(context: Context) : VoiceInteractionSession(context), PanelAc
         val origins = decision.readings.groupingBy { reading -> reading.origin }.eachCount()
         Journal.note("decided ${decision.action} in $elapsed ms, found $origins, notices ${decision.notices}")
         val staysOpen = preferences.choiceFor(SettingsLayout.panelClosing) == SettingsLayout.STAYS_OPEN
-        val controller = PanelController(decidedSwipe.destination, staysOpen, ::render)
+        val controller = PanelController(decidedSwipe.destination, staysOpen, closingTimer, ::render)
         decidedSwipe.controller = controller
         val unread = listOfNotNull(Notice.CLIPBOARD_UNREAD.takeIf { !decidedSwipe.wasClipboardRead })
         controller.begin(decision.copy(notices = decision.notices + unread))
     }
 
-    private fun render(state: PanelState) {
-        mainThread.removeCallbacks(closePanel)
-        panel.render(state, swipe?.restoredSettings)
-        if (state.closesByItself) mainThread.postDelayed(closePanel, closingDelay())
-    }
+    private fun render(state: PanelState) = panel.render(state, swipe?.restoredSettings)
 
     /** As long as the person has asked Android to give them, in its accessibility settings. */
     private fun closingDelay(): Long =
@@ -142,6 +146,10 @@ class SwipeSession(context: Context) : VoiceInteractionSession(context), PanelAc
 
     override fun touched() {
         swipe?.controller?.touched()
+    }
+
+    override fun usedWithoutTouch() {
+        swipe?.controller?.usedWithoutTouch()
     }
 
     override fun openSettings() {

@@ -80,6 +80,14 @@ swipe; sleep 7
 if read_phone | grep -qF "Copied from the screen"; then echo "FAILED: the panel closes by itself"; failed=1
 else echo "ok: the panel closes by itself"; fi
 
+# On one more format, one tap has to be enough, and a touch must not hold the panel open for good.
+invent "--es texts '07400 123456' --es clipboard clean"
+swipe; expect "another format is offered" "+447400123456"
+press +447400123456; sleep 7
+if read_phone | grep -qF "Copied from the screen"; then echo "FAILED: a touched panel closes too"; failed=1
+else echo "ok: a touched panel closes too"; fi
+invent "--ez paste true"; expect "one tap changes the format" "Pasted: +447400123456."
+
 invent "--es texts '07400 123456' --es clipboard clean"
 swipe; expect "the panel has a settings button" "Settings"
 press Settings; sleep 0.5; expect "it opens the settings" "Just Fucking Copy" "Phone format"; close

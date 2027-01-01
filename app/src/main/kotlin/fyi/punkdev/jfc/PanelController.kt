@@ -14,6 +14,12 @@ interface TextDestination {
     fun restoreOriginal(): Boolean
 }
 
+/** The countdown to the panel closing by itself. */
+interface ClosingTimer {
+    fun restart()
+    fun stop()
+}
+
 enum class PanelStatus { READING, COPIED, CHOOSE, NOTHING_TO_CLEAN, UNDONE, UNDO_FAILED }
 
 data class PanelState(
@@ -29,6 +35,7 @@ data class PanelState(
 class PanelController(
     private val destination: TextDestination,
     private val staysOpen: Boolean,
+    private val closingTimer: ClosingTimer,
     private val show: (PanelState) -> Unit,
 ) {
     private var state = PanelState(PanelStatus.READING)
@@ -40,7 +47,7 @@ class PanelController(
                 val reading = decision.readings.single()
                 choose(reading, reading.recognition.forms.first())
             }
-            SwipeAction.ASK -> show(state)
+            SwipeAction.ASK -> update(state)
             SwipeAction.NOTHING ->
                 update(state.copy(status = PanelStatus.NOTHING_TO_CLEAN, closesByItself = !staysOpen))
         }
@@ -60,20 +67,32 @@ class PanelController(
     }
 
     fun undo() {
+        val counting = state.copy(closesByItself = !staysOpen)
         if (destination.restoreOriginal()) {
-            update(state.copy(status = PanelStatus.UNDONE, chosenForm = null, canUndo = false))
+            update(counting.copy(status = PanelStatus.UNDONE, chosenForm = null, canUndo = false))
         } else {
-            update(state.copy(status = PanelStatus.UNDO_FAILED))
+            update(counting.copy(status = PanelStatus.UNDO_FAILED))
         }
     }
 
-    /** Someone is using the panel, so it must not close under their finger. */
+    /**
+     * Gives a finger the full time again. Draws nothing, because a button replaced while it is being pressed loses
+     * the press.
+     */
     fun touched() {
-        if (state.closesByItself) update(state.copy(closesByItself = false))
+        if (state.closesByItself) closingTimer.restart()
+    }
+
+    /** Reading or moving through the panel has no set length, so it waits for the next action or for Close. */
+    fun usedWithoutTouch() {
+        if (!state.closesByItself) return
+        state = state.copy(closesByItself = false)
+        closingTimer.stop()
     }
 
     private fun update(newState: PanelState) {
         state = newState
         show(newState)
+        if (newState.closesByItself) closingTimer.restart() else closingTimer.stop()
     }
 }

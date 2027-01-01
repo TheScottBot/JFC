@@ -201,6 +201,10 @@ Done on 1 January 2027, on a Pixel 10 Pro with Android 17, API 37, build CP4A.26
   changed after an update, which makes Android reconnect: a phone in that state recovered, and 16 of 16 updates then
   kept the assistant (`test/update.sh`). The swipe test had missed it, because it restarts JFC before each case.
 
+- **A touch held the panel open for good.** Found in use on 1 January 2027: one panel stayed for 76 seconds where
+  others closed after 5. A touch now starts the 5 seconds again. The same touch redrew the panel under the finger,
+  so the first tap on another format was lost. Both have tests.
+
 ### Readings of the specification
 
 - **Light and dark:** Thyme has one set of colours, which are dark. They are used in both.
@@ -209,6 +213,7 @@ Done on 1 January 2027, on a Pixel 10 Pro with Android 17, API 37, build CP4A.26
 - **Sensitive text** is hidden completely. Showing the last four characters is for cards and IBANs, in CP3.
 - **Formatting alone** counts as something to clean.
 - **The panel closes** after 5 seconds, or longer where the person has asked Android for more time.
+  A touch starts that again. A screen reader or a keyboard stops it until the next action.
 - **Settings are backed up** by Android. That setup was seen is not, as a new phone needs it again.
 
 ### Reproduction report
@@ -217,8 +222,8 @@ Done on 1 January 2027, on a Pixel 10 Pro with Android 17, API 37, build CP4A.26
 |---|---|
 | Command | `./build.sh`, then `sh test/phone.sh` with the debug app installed and set as the assistant |
 | Toolchain | As in CP1, with Android Gradle plugin 9.5.3, platform 37.0 and build tools 36.0.0 |
-| Tests | 126 passed, none skipped: 95 for cleaning and 31 for the app. 29 checks of the built app passed |
-| On the phone | 15 of 15 passed |
+| Tests | 127 passed, none skipped: 95 for cleaning and 32 for the app. 29 checks of the built app passed |
+| On the phone | 18 of 18 passed |
 | Warnings | None. Warnings and lint findings are errors |
 | Planted faults | 10 of 10 caught, in the permission, the theme, the lock screen, Undo, settings, wording and the swipe's rules |
 

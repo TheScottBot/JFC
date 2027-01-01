@@ -53,6 +53,7 @@ class InventedScreenActivity : Activity() {
             override fun openSettings() = Unit
             override fun close() = finish()
             override fun touched() = Unit
+            override fun usedWithoutTouch() = Unit
             override fun focusGained() = Unit
         }
         val recognitions = TextCleaner.withEveryKind()

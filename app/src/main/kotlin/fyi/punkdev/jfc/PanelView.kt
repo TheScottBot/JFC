@@ -26,8 +26,10 @@ interface PanelActions {
     fun openSettings()
     fun close()
 
-    /** Any use of the panel, by touch, keyboard or screen reader. */
     fun touched()
+
+    /** A screen reader or a keyboard is moving through the panel. */
+    fun usedWithoutTouch()
 
     fun focusGained()
 }
@@ -144,17 +146,17 @@ class PanelView(context: Context, private val actions: PanelActions) : FrameLayo
     }
 
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
-        if (event.actionMasked == MotionEvent.ACTION_DOWN) actions.touched()
+        actions.touched()
         return super.dispatchTouchEvent(event)
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-        actions.touched()
+        actions.usedWithoutTouch()
         return super.dispatchKeyEvent(event)
     }
 
     override fun onRequestSendAccessibilityEvent(child: View, event: AccessibilityEvent): Boolean {
-        if (event.eventType == AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED) actions.touched()
+        if (event.eventType == AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED) actions.usedWithoutTouch()
         return super.onRequestSendAccessibilityEvent(child, event)
     }
 

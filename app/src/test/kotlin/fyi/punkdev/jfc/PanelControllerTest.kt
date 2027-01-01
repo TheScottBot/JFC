@@ -26,7 +26,20 @@ private class DestinationDouble(private val canRestore: Boolean) : TextDestinati
     }
 }
 
+private class ClosingTimerDouble : ClosingTimer {
+    val calls = mutableListOf<String>()
+
+    override fun restart() {
+        calls += "restart"
+    }
+
+    override fun stop() {
+        calls += "stop"
+    }
+}
+
 class PanelControllerTest {
+    private val closingTimer = ClosingTimerDouble()
     private val destination = DestinationDouble(canRestore = true)
     private val states = mutableListOf<PanelState>()
     private val first = reading("first", isSensitive = false)
@@ -49,7 +62,7 @@ class PanelControllerTest {
         staysOpen: Boolean = false,
         destination: TextDestination = this.destination,
         notices: List<Notice> = emptyList(),
-    ) = PanelController(destination, staysOpen, states::add).apply {
+    ) = PanelController(destination, staysOpen, closingTimer, states::add).apply {
         begin(SwipeDecision(action, readings.toList(), notices))
     }
 
@@ -124,19 +137,30 @@ class PanelControllerTest {
     }
 
     @Test
-    fun `touching the panel keeps it open, and so does the setting`() {
-        controllerFor(SwipeAction.COPY, first).touched()
-        assertFalse(states.last().closesByItself)
-        controllerFor(SwipeAction.COPY, first, staysOpen = true)
-        assertFalse(states.last().closesByItself)
+    fun `touching the panel starts the countdown again, and draws nothing under the finger`() {
+        val controller = controllerFor(SwipeAction.COPY, first)
+        val drawnBefore = states.size
+        controller.touched()
+        controller.touched()
+        assertEquals(listOf("restart", "restart", "restart"), closingTimer.calls)
+        assertEquals(drawnBefore, states.size)
     }
 
     @Test
-    fun `a touch that changes nothing draws nothing`() {
+    fun `a screen reader or a keyboard stops the countdown until something else is done`() {
         val controller = controllerFor(SwipeAction.COPY, first)
+        controller.usedWithoutTouch()
         controller.touched()
-        val drawnBefore = states.size
-        controller.touched()
-        assertEquals(drawnBefore, states.size)
+        assertEquals(listOf("restart", "stop"), closingTimer.calls)
+        controller.undo()
+        assertEquals("restart", closingTimer.calls.last())
+    }
+
+    @Test
+    fun `nothing counts down while there is a question, or when the panel is set to stay open`() {
+        controllerFor(SwipeAction.ASK, first, second).touched()
+        controllerFor(SwipeAction.COPY, first, staysOpen = true).touched()
+        assertFalse(states.last().closesByItself)
+        assertEquals(listOf("stop", "stop"), closingTimer.calls)
     }
 }
