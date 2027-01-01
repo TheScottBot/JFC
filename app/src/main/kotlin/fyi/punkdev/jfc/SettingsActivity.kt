@@ -107,9 +107,8 @@ class SettingsActivity : Activity() {
 
     private fun openList(option: CleaningOption, preferences: CleaningPreferences) {
         // The default comes first, and the rest in the order of the phone's own language.
-        val inOrder = Collator.getInstance()
-        val choices = option.choices.take(1) +
-            option.choices.drop(1).sortedWith(compareBy(inOrder) { choice -> wording.choice(option, choice) })
+        val names = option.choices.drop(1).associateWith { choice -> wording.choice(option, choice) }
+        val choices = option.choices.take(1) + names.keys.sortedWith(compareBy(Collator.getInstance(), names::getValue))
         val chosen = choices.indexOf(preferences.choiceFor(option))
         val adapter = object : ArrayAdapter<String>(this, R.layout.list_choice, choices) {
             override fun getView(position: Int, recycledView: View?, parent: ViewGroup): View =

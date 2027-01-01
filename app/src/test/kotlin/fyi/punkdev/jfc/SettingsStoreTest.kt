@@ -1,6 +1,7 @@
 package fyi.punkdev.jfc
 
 import fyi.punkdev.jfc.cleaning.CleaningOption
+import java.util.Locale
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Test
@@ -30,6 +31,12 @@ class SettingsStoreTest {
     fun `nothing saved gives every default and the phone's region`() {
         assertEquals(listOf("red", "small"), loadedChoices())
         assertEquals("GB", restartedStore().load().preferences.phoneRegion)
+    }
+
+    @Test
+    fun `the phone's language and place come with the choices`() {
+        val store = SettingsStore(storage, listOf(colour), { "GB" }, logged::add) { Locale.GERMANY }
+        assertEquals(Locale.GERMANY, store.load().preferences.phoneLocale)
     }
 
     @Test

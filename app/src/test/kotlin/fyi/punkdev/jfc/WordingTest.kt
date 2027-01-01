@@ -3,6 +3,7 @@ package fyi.punkdev.jfc
 import fyi.punkdev.jfc.cleaning.CleaningPreferences
 import fyi.punkdev.jfc.cleaning.ClipboardText
 import fyi.punkdev.jfc.cleaning.PhoneNumberRecogniser
+import fyi.punkdev.jfc.cleaning.PriceRecogniser
 import fyi.punkdev.jfc.cleaning.TextCleaner
 import java.io.File
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -24,8 +25,8 @@ class WordingTest {
             assertWorded(WordingNames.forSection(section.identifier))
             for (option in section.options) {
                 assertWorded(WordingNames.forOption(option.identifier))
-                // Countries are named by Android, in the phone's own language.
-                val choices = option.choices.filter { choice -> !choice.matches(Regex("[A-Z]{2}|\\d{3}")) }
+                // Countries and languages are named by Android, in the phone's own language.
+                val choices = option.choices.filter { choice -> !choice.matches(Regex("([a-z]{2,3}-)?([A-Z]{2}|\\d{3})")) }
                 for (choice in choices) assertWorded(WordingNames.forChoice(option.identifier, choice))
             }
         }
@@ -60,6 +61,15 @@ class WordingTest {
             assertEquals(2, recognition.forms.size)
             for (form in recognition.forms) assertWorded(WordingNames.forForm(recognition.kind.identifier, form.identifier))
         }
+    }
+
+    @Test
+    fun `every form of a price is worded`() {
+        val forms = listOf("£1,234.50", "£5").flatMap { text ->
+            cleaner.clean(ClipboardText(text), CleaningPreferences("GB")).recognitions.single().forms
+        }
+        assertEquals(6, forms.size)
+        for (form in forms) assertWorded(WordingNames.forForm(PriceRecogniser.KIND.identifier, form.identifier))
     }
 
     @Test

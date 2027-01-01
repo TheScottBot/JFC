@@ -128,6 +128,7 @@ class TextCleaner(private val recognisers: List<Recogniser>, private val fallbac
                 OneTimeCodeRecogniser(),
                 EmailRecogniser(),
                 LinkRecogniser(),
+                PriceRecogniser(),
             ),
             fallback = PlainTextRecogniser(),
         )

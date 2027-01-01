@@ -48,10 +48,18 @@ class OptionExamplesTest {
     }
 
     @Test
+    fun `a place is shown writing a price its own way`() {
+        assertEquals("1234,50", example(PriceRecogniser.locale, "de-DE").after)
+        assertEquals("1234.50", example(PriceRecogniser.locale, "en-IE").after)
+    }
+
+    @Test
     fun `every choice of every option changes its example`() {
         for (recogniser in cleaner.everyRecogniser) {
             for (option in recogniser.options.filter { option -> option.choices.size < 10 }) {
-                val examples = option.choices.map { choice -> example(option, choice) }
+                // Matching the locale always gives what one of the two fixed marks gives.
+                val choices = option.choices - PriceRecogniser.MATCH_LOCALE
+                val examples = choices.map { choice -> example(option, choice) }
                 assertEquals(examples.distinct(), examples, option.identifier)
                 for (example in examples) assertNotEquals("", example.after)
             }

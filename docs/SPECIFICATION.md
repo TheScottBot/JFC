@@ -594,6 +594,23 @@ Adds to section 5.3.
 - A link explains nothing about the text around it. A phone number beside one still
   causes a question. A one time code message that also holds a link is still a code.
 
+#### Prices
+
+Adds to section 5.2.
+
+- The currency can be before or after the amount: a symbol, a symbol with letters such
+  as US$, a three letter code, or the letters the chosen place uses, such as kr.
+- A code before a whole number can be words, as in TOP 10, so it asks. Among other text
+  it is passed over.
+- Two different amounts in one text are not a price, because neither can be chosen for
+  the user.
+- A price among other text causes a question, as a phone number does.
+- When JFC asks, it offers only the readings the digits allow. `0,999` cannot be 999.
+- A minus sign is kept. A dash in place of the cents, as in `12,- €`, goes.
+- The panel offers both decimal marks, each with and without the currency.
+- The price locale is a list of places, each with a language, because some places write
+  prices differently in each of their languages.
+
 ### 13.5 Panel
 
 Replaces "then closes after the system's recommended accessibility timeout unless

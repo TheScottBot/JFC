@@ -38,6 +38,19 @@ class EveryKindTest {
     }
 
     @Test
+    fun `a price is not one of the numbers it looks like`() {
+        assertApplies(PriceRecogniser.KIND, "1234567.89", "€ 1 234 567,89")
+        assertApplies(PriceRecogniser.KIND, "4111111111111111.00", "£4,111,111,111,111,111.00")
+    }
+
+    @Test
+    fun `a price that reads two ways offers both, and the text as it was`() {
+        val outcome = clean("1.234 €")
+        assertTrue(outcome is CleaningOutcome.Ask)
+        assertEquals(listOf("1.234 €", "1234", "1.234"), outcome.recognitions.map { found -> found.forms.first().text }.sortedBy { text -> listOf("1.234 €", "1234", "1.234").indexOf(text) })
+    }
+
+    @Test
     fun `a message with a code and a link is still a code`() {
         assertApplies(OneTimeCodeRecogniser.KIND, "123456", "Your code is 123456. See https://example.com/?gclid=x")
     }
@@ -183,6 +196,7 @@ class EveryKindTest {
         val shapes = listOf(
             "4", "41 ", "4111 1111 1111 1112 ", "GB82 ", "GB82 WEST ", "12-34-", "code 1234 ", "a@", "a@b.", "@", "a.", "<a@b.com",
             "https://", "https://a.b/?c ", "https://a.b/?utm_source=c&",
+            "1,", "1 234 ", "£", "£1 ", "-£1,234.", "EUR 1 ",
         )
         for (shape in shapes) {
             val text = shape.repeat(NormalisedText.MAXIMUM_LENGTH / shape.length)

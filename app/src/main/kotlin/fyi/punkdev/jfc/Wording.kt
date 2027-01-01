@@ -13,9 +13,13 @@ class Wording(private val context: Context) {
 
     fun option(option: CleaningOption): String = find(WordingNames.forOption(option.identifier), option.identifier)
 
-    fun choice(option: CleaningOption, choice: String): String =
-        if (choice.matches(countryCode)) Locale.Builder().setRegion(choice).build().displayCountry
-        else find(WordingNames.forChoice(option.identifier, choice), choice)
+    fun choice(option: CleaningOption, choice: String): String = when {
+        choice.matches(countryCode) -> Locale.Builder().setRegion(choice).build().displayCountry
+        choice.matches(languageAndPlace) -> Locale.forLanguageTag(choice).let { place ->
+            context.getString(R.string.place_and_language, place.displayCountry, place.displayLanguage)
+        }
+        else -> find(WordingNames.forChoice(option.identifier, choice), choice)
+    }
 
     fun form(kindIdentifier: String, formIdentifier: String): String =
         find(WordingNames.forForm(kindIdentifier, formIdentifier), formIdentifier)
@@ -38,5 +42,6 @@ class Wording(private val context: Context) {
 
     private companion object {
         val countryCode = Regex("[A-Z]{2}")
+        val languageAndPlace = Regex("[a-z]{2,3}-([A-Z]{2}|[0-9]{3})")
     }
 }

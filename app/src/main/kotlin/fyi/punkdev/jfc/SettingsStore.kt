@@ -2,6 +2,7 @@ package fyi.punkdev.jfc
 
 import fyi.punkdev.jfc.cleaning.CleaningOption
 import fyi.punkdev.jfc.cleaning.CleaningPreferences
+import java.util.Locale
 
 /** Where choices are kept between runs. */
 interface StoredChoices {
@@ -18,8 +19,9 @@ class SettingsStore(
     private val options: List<CleaningOption>,
     private val phoneRegion: () -> String?,
     private val log: (String) -> Unit,
+    private val phoneLocale: () -> Locale = Locale::getDefault,
 ) {
-    private val defaults get() = CleaningPreferences(phoneRegion())
+    private val defaults get() = CleaningPreferences(phoneRegion(), phoneLocale = phoneLocale())
 
     /** A choice that cannot be read is removed, so the notice about it is given once. */
     fun load(): LoadedSettings {
@@ -32,7 +34,7 @@ class SettingsStore(
             log("unreadable setting returned to its default: ${option.identifier}")
             null
         }
-        return LoadedSettings(CleaningPreferences(phoneRegion(), choices.toMap()), restoredOptions)
+        return LoadedSettings(CleaningPreferences(phoneRegion(), choices.toMap(), phoneLocale()), restoredOptions)
     }
 
     fun choose(option: CleaningOption, choice: String) {
