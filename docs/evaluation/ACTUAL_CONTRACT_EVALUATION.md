@@ -94,9 +94,81 @@ part in it after that, so first run in CP2 has to warn about it and show where t
 ### Still to do
 
 - The datum's three reference repositories have not been read. That is owed before CP1.
+  (Later on 1 January 2027: read, see CP1.)
 
 ### Decision on the permission
 
 Settled by the author on 1 January 2027: JFC declares `READ_ASSIST_STRUCTURE_SCREEN_CONTENT` and targets
 Android 17. Targeting Android 16 was turned down. `IMPLEMENTATION_DEVIATIONS.md` holds the departure from
 section 1.
+
+## CP1: cleaning core and phone numbers
+
+Recorded 1 January 2027. The automated criteria pass here and on GitHub. They are still to be reproduced by
+the author. CP1 has no author gate.
+
+### Reference repositories
+
+| Repository | Commit | Read |
+|---|---|---|
+| FtrIO | `7e214d5` | File list, `StrategyToggleParser.cs`, `StrategyTests.cs` |
+| ftrio-python | `b95ec4e` | File list, `strategy_toggle_parser.py`, `test_strategies.py` |
+| ftrio-rust | `e814d40` | File list, `strategy_parser.rs`, `strategies.rs` tests |
+
+Taken from them: one class per strategy behind one interface, parts passed in through the constructor, a
+fallback that always comes last, tables of cases, and names that say what a test proves.
+
+### Assumptions
+
+| Assumption | Result |
+|---|---|
+| The size libphonenumber adds | 273,081 bytes to a shrunk release build of the CP0 spike: 315,063 with it, 41,982 without |
+| The Java version matches the Python port used for the examples | The Python port was not run again. Every format in section 5.1 was run on the Java version with one of its own example numbers, and each gives the documented result |
+
+### Dependency: libphonenumber 9.0.46
+
+| Asked by the datum | Answer |
+|---|---|
+| What it provides | Finding, validating and formatting phone numbers for every country |
+| Why not the platform | Android's own copy changes with the phone's version, and the `cleaning` module has no Android |
+| Maintenance and licence | Maintained by Google, Apache 2.0 |
+| Security | Parses untrusted text. Input is limited to 10,000 characters first. No network |
+| Tests | The phone number table, which also checks its numbers against the library's own examples |
+| Cost to replace | One class, `PhoneNumberRecogniser`. No library type appears outside it |
+
+### Readings of the specification
+
+Where the text left room, this is what was built:
+
+- **Home numbers** are those with the home country's calling code. A Jersey number therefore gets the `0` form
+  when the United Kingdom is home, as it does when dialled there.
+- **Removing brackets** removes the marks and keeps what they hold.
+- **Nothing to clean** still carries the other formats, so the panel can offer a number that is invalid at home
+  with its spaces removed, as section 5.1 asks.
+- **A number inside a sentence** is offered beside the whole text, trimmed.
+- **Invisible characters** stay where they are visible in effect: joiners in Persian, Hindi and compound emoji,
+  and the tags that make the flags of England, Scotland and Wales.
+
+### Reproduction report
+
+| | |
+|---|---|
+| Command | `./build.sh`, and `sh .githooks/tests/test-hooks.sh` |
+| Toolchain | Java 25.0.4.1, Gradle 9.9.4, Kotlin 2.2.10, JUnit 6.1.3, macOS 27.3 |
+| Tests | 70 passed, none skipped. 24 hook checks passed |
+| Warnings | None. Warnings are errors |
+| Planted Android import | Fails the build |
+| Planted faults | 10 of 10 caught. The first round missed one, which gained a test |
+| Hostile input | At the length limit, no shape tried took over 50 ms |
+
+### Found on the way
+
+- Two faults in hooks copied from JFN: a build that failed silently ended the hook before it gave a reason, and
+  the test for a bad message was refused for having nothing to commit, so it never reached the message rules.
+  Both are fixed here and remain in JFN.
+- Git apps start hooks without `JAVA_HOME`. `build.sh` now looks inside Android Studio.
+
+### Still to do
+
+- The prose scan the datum asks for on every change is planned in CP5. Until then dashes are checked by hand.
+- The regular expressions have run on desktop Java only. CP2 has to run them on a phone.
