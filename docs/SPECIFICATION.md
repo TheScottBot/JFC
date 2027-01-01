@@ -645,6 +645,12 @@ Adds to sections 6.2, 6.3 and 6.4.
 
 - Android may back up the settings. That setup was seen is not backed up, because a new
   phone needs it again.
+- A saved choice that the phone no longer offers, such as a place that an update of
+  Android removed, counts as unreadable.
+- The notice about an unreadable setting is kept until the panel or the settings have
+  shown it. A selection replaced at once shows no panel, so it leaves the notice for later.
+- If a change or a reset cannot be saved, the settings say so, and that the change may be
+  lost. They never say that a reset is done when it is not.
 - Setup covers four settings in place of two: the assistant, text from the screen, the
   swipe, and the power button.
 - Thyme has one set of colours, which are dark. They are used in both light and dark

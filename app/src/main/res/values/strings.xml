@@ -119,6 +119,7 @@
     <string name="reset_question">Put every setting back to its default?</string>
     <string name="reset_confirm">Reset</string>
     <string name="reset_done">Every setting is back at its default</string>
+    <string name="not_saved">The phone could not save that, so it may be lost</string>
     <string name="open_setup">Set up the corner swipe</string>
 
     <!-- First run. -->

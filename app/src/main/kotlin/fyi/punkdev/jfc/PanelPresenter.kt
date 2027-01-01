@@ -8,6 +8,7 @@ import android.os.SystemClock
 import android.view.View
 import android.view.accessibility.AccessibilityManager
 import fyi.punkdev.jfc.cleaning.CleanedForm
+import fyi.punkdev.jfc.cleaning.CleaningOption
 import fyi.punkdev.jfc.cleaning.CleaningPreferences
 import fyi.punkdev.jfc.cleaning.Reading
 import fyi.punkdev.jfc.cleaning.SwipeDecision
@@ -43,7 +44,7 @@ class PanelPresenter(private val themedContext: Context, private val host: Panel
     private var startedAt = 0L
     private var decision: Future<*>? = null
     private var controller: PanelController? = null
-    private var restoredSettings: String? = null
+    private var restoredOptions = emptyList<CleaningOption>()
 
     /** True from the moment there is enough to decide on. */
     val isDecided get() = decision != null
@@ -67,10 +68,8 @@ class PanelPresenter(private val themedContext: Context, private val host: Panel
 
     /** [makeDecision] runs on another thread, which has its own hold on what was read until it ends. */
     fun decide(destination: TextDestination, makeDecision: (TextCleaner, CleaningPreferences) -> SwipeDecision) {
-        val loaded = setup.settings.load()
-        if (loaded.restoredOptions.isNotEmpty()) {
-            restoredSettings = loaded.restoredOptions.joinToString(transform = Wording(themedContext)::option)
-        }
+        val loaded = setup.settings.read()
+        restoredOptions = loaded.restoredOptions
         val staysOpen = loaded.preferences.choiceFor(SettingsLayout.panelClosing) == SettingsLayout.STAYS_OPEN
         val newController = PanelController(destination, staysOpen, closingTimer, ::render)
         controller = newController
@@ -97,8 +96,12 @@ class PanelPresenter(private val themedContext: Context, private val host: Panel
     }
 
     private fun render(state: PanelState) {
-        view.render(state, restoredSettings)
-        if (state.status != PanelStatus.READING) view.visibility = View.VISIBLE
+        val restoredSettings = restoredOptions.joinToString(transform = Wording(themedContext)::option)
+        view.render(state, restoredSettings.ifEmpty { null })
+        if (state.status == PanelStatus.READING) return
+        view.visibility = View.VISIBLE
+        // Only now, as a selection replaced at once closes the panel before it is ever seen.
+        setup.settings.markShown(restoredOptions)
     }
 
     /** As long as the person has asked Android to give them, in its accessibility settings. */
@@ -141,7 +144,7 @@ class PanelPresenter(private val themedContext: Context, private val host: Panel
         decision?.cancel(true)
         decision = null
         controller = null
-        restoredSettings = null
+        restoredOptions = emptyList()
         view.clear()
     }
 

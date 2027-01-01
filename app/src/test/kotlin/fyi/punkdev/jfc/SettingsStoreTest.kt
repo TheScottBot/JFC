@@ -6,6 +6,14 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Test
 
+/** Refuses to change what is kept under [stuckKeys]. */
+private class RefusingChoices(private val kept: StoredChoicesDouble, private vararg val stuckKeys: String) : StoredChoices by kept {
+    override fun write(key: String, choice: String) =
+        if (key in stuckKeys) throw SettingNotSaved(key) else kept.write(key, choice)
+
+    override fun remove(key: String) = if (key in stuckKeys) throw SettingNotSaved(key) else kept.remove(key)
+}
+
 private class StoredChoicesDouble(val choices: MutableMap<String, String> = mutableMapOf()) : StoredChoices {
     override fun read(key: String): String? = choices[key]
     override fun write(key: String, choice: String) = choices.set(key, choice)
@@ -67,5 +75,44 @@ class SettingsStoreTest {
         restartedStore().reset()
         assertEquals(listOf("red", "small"), loadedChoices())
         assertEquals(mapOf("setup-seen" to "yes"), storage.choices)
+    }
+
+    @Test
+    fun `an unreadable choice is reported until it has been shown`() {
+        storage.choices += "colour" to "nonsense"
+        repeat(2) { assertEquals(listOf(colour), restartedStore().read().restoredOptions) }
+        assertEquals(emptyList<String>(), logged)
+        restartedStore().markShown(listOf(colour))
+        assertEquals(emptyList<CleaningOption>(), restartedStore().read().restoredOptions)
+        assertEquals(listOf("unreadable setting returned to its default: colour"), logged)
+    }
+
+    @Test
+    fun `a choice made since the notice is kept`() {
+        storage.choices += "colour" to "green"
+        restartedStore().markShown(listOf(colour))
+        assertEquals(mapOf("colour" to "green") to emptyList<String>(), storage.choices to logged)
+    }
+
+    @Test
+    fun `a change that cannot be saved is not passed off as saved`() {
+        val store = SettingsStore(RefusingChoices(storage, "colour"), listOf(colour, size), { "GB" }, logged::add)
+        assertThrows(SettingNotSaved::class.java) { store.choose(colour, "green") }
+    }
+
+    @Test
+    fun `a reset that fails for one option still resets the others, and says that it failed`() {
+        storage.choices += mapOf("colour" to "green", "size" to "large")
+        val store = SettingsStore(RefusingChoices(storage, "colour"), listOf(colour, size), { "GB" }, logged::add)
+        assertThrows(SettingNotSaved::class.java) { store.reset() }
+        assertEquals(mapOf("colour" to "green"), storage.choices)
+    }
+
+    @Test
+    fun `an unreadable choice that cannot be removed still gives its default`() {
+        storage.choices += "colour" to "nonsense"
+        val store = SettingsStore(RefusingChoices(storage, "colour"), listOf(colour), { "GB" }, logged::add)
+        assertEquals("red", store.load().preferences.choiceFor(colour))
+        assertEquals(listOf("unreadable setting could not be removed: colour"), logged)
     }
 }

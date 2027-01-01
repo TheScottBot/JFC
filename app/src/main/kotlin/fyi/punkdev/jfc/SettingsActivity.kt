@@ -74,9 +74,21 @@ class SettingsActivity : Activity() {
     }
 
     private fun save(option: CleaningOption, choice: String) {
-        setup.settings.choose(option, choice)
+        keep { setup.settings.choose(option, choice) }
         refresh()
     }
+
+    /** Returns whether [change] was saved, and says so when it was not. */
+    private fun keep(change: () -> Unit): Boolean = try {
+        change()
+        true
+    } catch (failure: SettingNotSaved) {
+        Journal.warn("setting not saved: ${failure.message}")
+        say(R.string.not_saved)
+        false
+    }
+
+    private fun say(words: Int) = Toast.makeText(this, words, Toast.LENGTH_LONG).show()
 
     private fun groupFor(option: CleaningOption): View {
         val group = RadioGroup(this)
@@ -160,9 +172,8 @@ class SettingsActivity : Activity() {
         AlertDialog.Builder(this)
             .setMessage(R.string.reset_question)
             .setPositiveButton(R.string.reset_confirm) { _, _ ->
-                setup.settings.reset()
+                if (keep(setup.settings::reset)) say(R.string.reset_done)
                 refresh()
-                Toast.makeText(this, R.string.reset_done, Toast.LENGTH_LONG).show()
             }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
