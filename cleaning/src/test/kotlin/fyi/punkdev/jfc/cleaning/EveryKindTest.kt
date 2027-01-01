@@ -80,9 +80,74 @@ class EveryKindTest {
         assertEquals(listOf(Disclosure.HIDDEN, Disclosure.LAST_FOUR), disclosures)
     }
 
+    private fun swipeOver(vararg texts: String, clipboard: String = ""): SwipeDecision {
+        val recentCopy = ClipboardReading(clipboard, hasFormatting = false, isSensitive = false, ageInMilliseconds = 0)
+        return CornerSwipe(cleaner).decide(ScreenReading.Texts(texts.toList()), recentCopy, CleaningPreferences("GB"))
+    }
+
+    private fun resultsOf(decision: SwipeDecision) =
+        decision.action to decision.readings.map { reading -> reading.recognition.forms.first().text }
+
     @Test
-    fun `only phone numbers come from the screen`() {
-        val screen = ScreenText(listOf("4111 1111 1111 1111", "12-34-56", "person@example.com", "Your code is 123456"))
+    fun `a code in a message on screen is copied, and is sensitive`() {
+        val decision = swipeOver("Invented Shop", "16:50", "Your 2FA Verification Code is 123456 Inbox ", "Reply")
+        assertEquals(SwipeAction.COPY to listOf("123456"), resultsOf(decision))
+        assertEquals(Origin.SCREEN to true, decision.readings.single().let { found -> found.origin to found.recognition.isSensitive })
+    }
+
+    @Test
+    fun `a code that stands alone is read with the text before it, as emails print it in bold`() {
+        val email = arrayOf(
+            "Someone signed in from AB (2001:1234:5678:9999:a999:",
+            "1ab2:cd34:5ef6). If it was you, use the code below.",
+            "Your verification code is ",
+            "123456",
+            ", please use this to finish signing in",
+            "16:50",
+        )
+        val decision = swipeOver(*email)
+        assertEquals(SwipeAction.COPY to listOf("123456"), resultsOf(decision))
+        assertEquals("Your verification code is 123456", decision.readings.single().recognition.original)
+    }
+
+    @Test
+    fun `a number that stands alone is no code without a word for one just before it`() {
+        for (texts in listOf(arrayOf("Your code is on its way", "Order", "123456"), arrayOf("Sort code", "123456"), arrayOf("123456"))) {
+            assertEquals(SwipeAction.NOTHING, swipeOver(*texts).action, texts.joinToString())
+        }
+    }
+
+    @Test
+    fun `one code written in two places is one result`() {
+        val once = SwipeAction.COPY to listOf("123456")
+        assertEquals(once, resultsOf(swipeOver("Your code is 123456", "Hello. Use code 123456 to sign in.")))
+        assertEquals(once, resultsOf(swipeOver("Your code is 123456", clipboard = "Hello. Use code 123456 to sign in.")))
+    }
+
+    @Test
+    fun `several codes on screen, or a code and a phone number, cause a question`() {
+        assertEquals(
+            SwipeAction.ASK to listOf("123456", "654321"),
+            resultsOf(swipeOver("Your code is 123456", "Your code is 654321")),
+        )
+        assertEquals(
+            SwipeAction.ASK to listOf("123456", "01212345678"),
+            resultsOf(swipeOver("Your code is 123456. Call 0121 234 5678")),
+        )
+    }
+
+    @Test
+    fun `a code on screen that is not certain does not get in the way of a phone number`() {
+        val longText = "Your code is 123456. " + "Invented words. ".repeat(40)
+        val decision = swipeOver("I wrote this code in 2019", longText, "0121 234 5678")
+        assertEquals(SwipeAction.COPY to listOf("01212345678"), resultsOf(decision))
+    }
+
+    @Test
+    fun `cards, bank details and email addresses do not come from the screen`() {
+        val screen = ScreenText(
+            listOf("4111 1111 1111 1111", "GB82 WEST 1234 5698 7654 32", "12-34-56", "person@example.com"),
+        )
         assertEquals(CleaningOutcome.NothingToClean(null), cleaner.clean(screen, CleaningPreferences("GB")))
     }
 

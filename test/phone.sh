@@ -115,6 +115,14 @@ invent "--es texts 'No number here' --es clipboard 'Your code is 123456.'"
 swipe; hold; expect "a code is found in its message" "One time code, from the clipboard" "123456"
 close; invent "--ez paste true"; expect "a code is copied as sensitive" "Pasted, sensitive: 123456."
 
+invent "--es texts 'Invented Shop|Your 2FA Verification Code is 123456 Inbox' --es clipboard clean"
+swipe; hold; expect "a code is found on the screen" "One time code, from the screen" "123456"
+close; invent "--ez paste true"; expect "a code from the screen is sensitive" "Pasted, sensitive: 123456."
+
+invent "--es texts 'Your verification code is |123456|, please use this' --es clipboard clean"
+swipe; hold; expect "a code in bold is found on the screen" "One time code, from the screen" "123456"
+close; invent "--ez paste true"; expect "only the code in bold is copied" "Pasted, sensitive: 123456."
+
 invent "--es texts 'No number here' --es clipboard 'mailto:person@example.com'"
 swipe; hold; expect "an email address is cleaned" "Email address, from the clipboard" "person@example.com"
 close; invent "--ez paste true"; expect "an email address is not sensitive" "Pasted: person@example.com."

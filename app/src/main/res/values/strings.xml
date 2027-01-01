@@ -91,9 +91,9 @@
 
     <!-- First run. -->
     <string name="setup_title">Set up the corner swipe</string>
-    <string name="setup_what">Swipe up from a bottom corner of the screen. JFC copies the phone number it finds there, without the spaces. If there is none, it cleans what you last copied.</string>
+    <string name="setup_what">Swipe up from a bottom corner of the screen. JFC copies the phone number or one time code it finds there, without the spaces. If there is neither, it cleans what you last copied.</string>
     <string name="setup_replaces">JFC replaces your current assistant. Android gives the corner swipe to one app at a time.</string>
-    <string name="setup_sees">JFC sees the screen only when you swipe. It looks for phone numbers, keeps nothing and has no internet access.</string>
+    <string name="setup_sees">JFC sees the screen only when you swipe. It looks for phone numbers and one time codes, keeps nothing and has no internet access.</string>
     <string name="setup_assistant_heading">1. Make JFC the assistant</string>
     <string name="setup_assistant_done">Done: JFC is the assistant.</string>
     <string name="setup_assistant_needed">Not done yet: choose Just Fucking Copy as the digital assistant app.</string>

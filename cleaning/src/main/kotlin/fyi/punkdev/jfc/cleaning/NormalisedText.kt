@@ -2,9 +2,15 @@ package fyi.punkdev.jfc.cleaning
 
 /**
  * Captured text within the length limit, without invisible characters or unusual spaces. [isExcerpt] is true where
- * a match is expected to sit among other text.
+ * a match is expected to sit among other text. [precedingText] is what the screen shows just before it, if anything.
  */
-class NormalisedText private constructor(val text: String, val isExcerpt: Boolean) {
+class NormalisedText private constructor(
+    val text: String,
+    val isExcerpt: Boolean,
+    val precedingText: String? = null,
+) {
+    fun shownAfter(preceding: NormalisedText): NormalisedText = NormalisedText(text, isExcerpt, preceding.text)
+
     companion object {
         const val MAXIMUM_LENGTH = 10_000
 

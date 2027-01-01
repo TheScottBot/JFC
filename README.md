@@ -22,7 +22,8 @@ is being tried out.
 | One number | Copies it clean |
 | Several numbers | Asks which one |
 | A number, and something copied in the last minute that needs cleaning | Offers both |
-| No number | Cleans what is already on the clipboard |
+| A message with a one time code | Copies the code |
+| Neither | Cleans what is already on the clipboard |
 
 The panel shows what was copied, offers the other formats and can undo it. Settings
 open from the panel or the app's icon.
@@ -31,7 +32,7 @@ With the United Kingdom as home, `+44 (0)7400 123456`, `0044 7400 123456` and
 `07400 123 456` all become `07400123456`. You can choose `+44` or `0044` instead.
 A foreign number always keeps its country code.
 
-From the clipboard it cleans more than phone numbers:
+From the clipboard it cleans more kinds:
 
 | You copied | You can paste |
 |---|---|

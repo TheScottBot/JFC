@@ -29,6 +29,8 @@ class OneTimeCodeRecogniserTest {
             found("123456", "Your code is 123456.\n\n@example.com #123456"),
             found("123456", "<#> Your code is 123456\nFA+9qCX9VSu"),
             found("123456", "Your code is 123456. Questions? Call 0121 234 5678 or see https://example.com/help2030"),
+            found("123456", "Your code is 123456. Asked for from 2001:1234:5678:9999:a999:1111:2222:3333"),
+            found("1234", "Code:1234"),
             found("123456", "Passcode 123456 to pay £1,250.00 at 12:45 on 01/12/2027 with the card ending 9876"),
         ),
     )

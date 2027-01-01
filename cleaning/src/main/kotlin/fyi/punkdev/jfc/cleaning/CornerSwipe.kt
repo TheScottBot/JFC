@@ -77,7 +77,7 @@ class CornerSwipe(private val cleaner: TextCleaner) {
     }
 
     private fun Reading.isAmong(others: List<Reading>): Boolean =
-        others.any { other -> other.recognition.forms == recognition.forms }
+        others.any { other -> other.recognition.result == recognition.result }
 
     private fun CleaningOutcome?.action(): SwipeAction = when (this) {
         is CleaningOutcome.Apply -> SwipeAction.COPY

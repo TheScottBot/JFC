@@ -18,9 +18,9 @@ interface TextSource {
     }
 }
 
-/** The text of the screen being viewed. Only phone numbers are read from it. */
+/** The text of the screen being viewed. Only what people read off a screen to type elsewhere is looked for. */
 class ScreenText(override val texts: List<String>) : TextSource {
-    override val acceptedKinds = setOf(PhoneNumberRecogniser.KIND)
+    override val acceptedKinds = setOf(PhoneNumberRecogniser.KIND, OneTimeCodeRecogniser.KIND)
     override val isExcerpt = true
     override val isReplaced = false
 }

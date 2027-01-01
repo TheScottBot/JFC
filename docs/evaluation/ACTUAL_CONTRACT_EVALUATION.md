@@ -278,14 +278,23 @@ Its list of internet domain endings is fixed in each version, so an address unde
 - **Sort codes and one time codes** are shown in full in the panel. Only cards and IBANs are cut to four characters.
 - **A message that also holds a card number** is hidden in the panel.
 
+### Found in use
+
+- **A code in an email on screen was not found.** The specification allows only phone numbers from the screen, so
+  JFC looked at the clipboard, which held an older number. The swipe now finds one time codes on screen too. One
+  that is not certain is passed over there, or an article with a year in it would get in the way of a phone number.
+- **Gmail gives a bold code as a text of its own,** apart from the words before it. A code that stands alone is now
+  read together with the text just before it. That email also printed a network address, whose groups of digits
+  could have counted as a second code.
+
 ### Reproduction report
 
 | | |
 |---|---|
 | Command | `./build.sh`, then `sh test/phone.sh` with the debug app installed and set as the assistant |
 | Toolchain | As in CP2 |
-| Tests | 256 passed, none skipped: 215 for cleaning and 41 for the app. 29 checks of the built app passed |
-| On the phone | 31 of 31 passed |
+| Tests | 264 passed, none skipped: 223 for cleaning and 41 for the app. 29 checks of the built app passed |
+| On the phone | 35 of 35 passed |
 | Warnings | None. Warnings and lint findings are errors |
 | Planted faults | 20 of 20 caught, in every new recogniser, the masking and the rules between kinds |
 | Copy preview | Dots for a card, an IBAN, a sort code and a one time code. An email address is shown |

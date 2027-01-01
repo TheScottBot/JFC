@@ -22,8 +22,8 @@ treated as untrusted:
 
 - It requests one permission, for screen text. It has no internet access. A check
   on the built app fails on any other permission.
-- It reads the screen only on a corner swipe, looks only for phone numbers and lets
-  go of the text when the panel closes. It asks for no screenshot and does not run
+- It reads the screen only on a corner swipe, looks only for phone numbers and one
+  time codes, and lets go of the text when the panel closes. It asks for no screenshot and does not run
   from the lock screen.
 - Only settings are stored, and Android may back them up. Screen text and copied
   text are never stored.

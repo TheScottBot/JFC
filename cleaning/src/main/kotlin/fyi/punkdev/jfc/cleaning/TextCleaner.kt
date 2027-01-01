@@ -35,8 +35,11 @@ class TextCleaner(private val recognisers: List<Recogniser>, private val fallbac
     fun clean(source: TextSource, preferences: CleaningPreferences): CleaningOutcome {
         if (source.texts.size > TextSource.MAXIMUM_TEXTS) return CleaningOutcome.TooLong
         // One text over the limit refuses them all. It may hold another match, so the rest would look certain.
-        val normalisedTexts = source.texts.map { text ->
+        val separateTexts = source.texts.map { text ->
             NormalisedText.from(text, source.isExcerpt) ?: return CleaningOutcome.TooLong
+        }
+        val normalisedTexts = separateTexts.mapIndexed { index, text ->
+            if (index == 0) text else text.shownAfter(separateTexts[index - 1])
         }
         val recognitions = recognisers
             .filter { recogniser -> source.accepts(recogniser) }
@@ -49,8 +52,7 @@ class TextCleaner(private val recognisers: List<Recogniser>, private val fallbac
                 }
             }
             .sortedWith(mostCertainFirst)
-            // The same result written differently in two places is one result.
-            .distinctBy { recognition -> recognition.kind to recognition.forms }
+            .distinctBy { recognition -> recognition.result }
             .let { found -> if (source.isExcerpt) found else withWholesGuarded(found) }
         val candidates =
             if (recognitions.any { recognition -> recognition.isCertain }) withoutExplainedParts(source, recognitions)
