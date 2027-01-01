@@ -1,3 +1,5 @@
+![JFC: Just Fucking Copy. Phone numbers without the spaces](docs/banner.svg)
+
 # JFC
 
 Just Fucking Copy. Swipe in from a bottom corner on Android and the phone number
