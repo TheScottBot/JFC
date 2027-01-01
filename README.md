@@ -67,7 +67,8 @@ page there stays as it was.
 
 ## Privacy
 
-- No internet access, no analytics, and nothing you copy is stored.
+- No internet access, no analytics, and nothing you copy is stored. Android may back up
+  your settings.
 - One permission, `READ_ASSIST_STRUCTURE_SCREEN_CONTENT`. Android 17 gives an
   assistant no screen text without it.
 - To clean or undo a copy JFC has to read the clipboard, so from Android 12 the

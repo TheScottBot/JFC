@@ -1,5 +1,6 @@
 package fyi.punkdev.jfc.cleaning
 
+import java.net.URLEncoder
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.DynamicTest
@@ -89,5 +90,33 @@ class TrackingRulesTest {
         for (file in listOf("", "{}", "[]", """{"providers":{"a":{}}}""", """{"providers":{}} x""", """{"providers":{"a":1}}""")) {
             assertThrows(IllegalArgumentException::class.java, { TrackingRules.from(file) }, file)
         }
+    }
+
+    private fun redirectTo(target: String) = "https://out.reddit.com/a?url=$target"
+
+    private fun encoded(text: String, times: Int): String =
+        if (times == 0) text else encoded(URLEncoder.encode(text, Charsets.UTF_8), times - 1)
+
+    @Test
+    fun `cleaning stops after 50 steps, so no link can hold it up`() {
+        val target = "https://example.com/a"
+        fun redirects(count: Int) = (1..count).fold(target) { link, _ -> redirectTo(link) }
+        assertEquals(target, rules.cleaned(redirects(50)))
+        assertEquals(redirectTo(target), rules.cleaned(redirects(51)))
+    }
+
+    @Test
+    fun `a target is read through the redirect's own encoding and five more`() {
+        val target = "https://example.com/a"
+        assertEquals(target, rules.cleaned(redirectTo(encoded(target, times = 6))))
+        val tooDeep = redirectTo(encoded(target, times = 7))
+        assertEquals(tooDeep, rules.cleaned(tooDeep))
+    }
+
+    @Test
+    fun `a tracking name over 200 characters stays`() {
+        fun link(length: Int) = "https://example.com/?" + "utm_".padEnd(length, 'a') + "=x"
+        assertEquals("https://example.com/", rules.cleaned(link(200)))
+        assertEquals(link(201), rules.cleaned(link(201)))
     }
 }

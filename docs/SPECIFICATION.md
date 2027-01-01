@@ -3,7 +3,8 @@
 Version 2, dated 1 January 2027. Replaces version 1 of the same date, which
 existed only in conversation.
 
-Section 13 holds every change since. It replaces what it names.
+Section 13 holds every change since. Where it differs from anything before it, section
+13 is right.
 
 ## Applying the datum
 
@@ -459,7 +460,12 @@ reserved for fiction, such as the one in section 5.1, serve as invalid ones.
 
 ### 13.1 How to read this section
 
-- Sections 1 to 12 stay as they were written. An addition names what it replaces.
+- Sections 1 to 12 stay as they were written. An addition names what it replaces. Where
+  one differs without saying so, the addition still wins, and a later addition wins over
+  an earlier one.
+- The opening's "What had and had not been read" and the appendix describe version 2 on
+  the day it was written. What has been tried on a phone since is in the
+  [evaluation record](evaluation/ACTUAL_CONTRACT_EVALUATION.md).
 - The library versions in section 8 and the code in section 7 are implementation
   details, so they are no longer part of the contract. The rules in both sections
   still are.
@@ -469,6 +475,9 @@ reserved for fiction, such as the one in section 5.1, serve as invalid ones.
 
 All additions are dated 1 January 2027.
 
+JFC has been tried on Android 17 only. Android 10 to 16 are supported as section 1 says,
+and a fault on any of them is a bug.
+
 | Phase | State |
 |---|---|
 | CP0, CP1 | Built |
@@ -477,8 +486,8 @@ All additions are dated 1 January 2027.
 
 ### 13.2 Permission and assistant
 
-Replaces "request no permissions" in section 1, and "fails on any requested
-permission" in section 9.
+Replaces "request no permissions" and "must not affect the power button" in section 1,
+and "fails on any requested permission" in section 9.
 
 - JFC requests one permission, `READ_ASSIST_STRUCTURE_SCREEN_CONTENT`, and **MUST
   NOT** request another. Without it Android 17 gives an assistant no screen text.
@@ -486,7 +495,8 @@ permission" in section 9.
 - The test of the built app fails on any other permission.
 - Android resets two things when the assistant changes: whether the assistant may use
   text from the screen, and what holding the power button does. JFC cannot prevent
-  that, so setup says so and opens both settings.
+  that, so setup says so and opens both settings. JFC itself never changes what the
+  power button does.
 - Android can forget the running assistant during an update. JFC **MUST** make it
   reconnect after every update of itself.
 
@@ -503,6 +513,9 @@ accepts phone numbers only" in section 7.
 | Neither on screen | Cleans the clipboard |
 
 - No other kind is looked for on the screen.
+- With two apps side by side, only the one in use is read.
+- The clipboard is read on every swipe, even when the screen has a result. That is how a
+  recent copy can be offered, and how Undo can put the original back.
 - A code that stands alone is read together with the text just before it. Emails often
   print a code in bold, which makes it a text of its own.
 - A code on screen that is not certain is passed over, where the clipboard would cause
@@ -514,15 +527,18 @@ accepts phone numbers only" in section 7.
 - A screen over a limit in section 4.2 is refused whole, because one cut short could
   hide a second result. JFC then cleans the clipboard.
 - The panel says why when it used the clipboard because the app withheld its text,
-  the user has turned screen text off, or the screen is over a limit. It also says
-  when the clipboard is too long or could not be read.
+  the user has turned screen text off, or the screen is over a limit.
+- It says that the clipboard is too long only when there is no result from the screen.
+  Otherwise the clipboard is not what was asked for, and the result has replaced it.
+- It always says when the clipboard could not be read.
 - An app that sends nothing within 1.5 seconds counts as withholding its text.
 - Screen text that was read before the panel last closed belongs to an earlier swipe. It
   is dropped if it arrives late, and never used for a later swipe.
 
 ### 13.4 What gets cleaned
 
-Adds to section 5.
+Adds to section 5. Replaces "that cannot be a date" in its table, and the removal of every
+invisible character in section 5.4.
 
 **Every kind**
 
@@ -531,6 +547,8 @@ Adds to section 5.
 - Once the whole text is certain to be one thing, other kinds found inside it are
   dropped. The digits of an IBAN are not offered as a card.
 - Formatting alone counts as something to clean.
+- A clipboard that holds several texts is cleaned as one, with a line break between them.
+  One that holds a file or an image has nothing to clean.
 - Text that is already clean still offers its other formats.
 
 **Phone numbers**
@@ -580,7 +598,10 @@ Adds to section 5.
 Adds to section 5.3.
 
 - Applying the rules repeats until nothing is left to remove, so the target of a
-  redirect is cleaned too.
+  redirect is cleaned too. So that no link can hold JFC up, it stops after 50 steps, and
+  undoes at most five encodings beyond the one the redirect added.
+- A tracking name over 200 characters stays, and so does a link whose site name is over
+  253, which is longer than any site can have.
 - A redirect is unwrapped only to another web link. The encoding the redirect added is
   undone, and any that belongs to the target stays.
 - A name alone after the hash is a place on the page, so it stays.
@@ -645,7 +666,9 @@ Adds to section 6.1.
 
 ### 13.7 Settings, first run and look
 
-Adds to sections 6.2, 6.3 and 6.4.
+Adds to sections 6.2, 6.3 and 6.4. Replaces "two system settings" in section 6.3, and "each
+choice shows a live example" in section 6.2 for the panel setting, which has nothing to
+show one of.
 
 - Android may back up the settings. That setup was seen is not backed up, because a new
   phone needs it again.
@@ -655,14 +678,15 @@ Adds to sections 6.2, 6.3 and 6.4.
   shown it. A selection replaced at once shows no panel, so it leaves the notice for later.
 - If a change or a reset cannot be saved, the settings say so, and that the change may be
   lost. They never say that a reset is done when it is not.
-- Setup covers four settings in place of two: the assistant, text from the screen, the
+- Setup covers four settings: the assistant, text from the screen, the
   swipe, and the power button.
 - Thyme has one set of colours, which are dark. They are used in both light and dark
   mode.
 
 ### 13.8 The extra ways in
 
-Adds to section 4.
+Adds to section 4. Replaces "replaces the selection" in its table where the other app does
+not take the answer.
 
 - The tile, the share sheet and text selection show the same panel as the corner swipe,
   over the app being used. The same settings, closing time and Undo apply.
@@ -672,6 +696,9 @@ Adds to section 4.
   already, because it is not on the clipboard yet.
 - Selected text that can be edited and is unclear shows the panel, and one tap puts the
   choice in its place. Clean text stays as it is, and the panel says so.
+- Whether the selection changes is up to the app it is in. Chrome asks for the cleaned text
+  and then ignores it, whichever app gives it, so text in a web page stays as it was. JFC
+  cannot tell that this happened.
 - An app that shares no text, such as one sharing a file, gets a message saying so.
 - Other apps see "Clean with JFC", and Quick Settings shows "Clean clipboard".
 - No other app can make JFC change the clipboard without handing it the text.
@@ -688,6 +715,8 @@ Adds to sections 4 and 6.1.
   for before it lets the clipboard be read. After that it goes on without the clipboard,
   and the panel says that the clipboard could not be read. Replacing a selection does not
   need the clipboard, so it goes on without saying so.
+- The log holds actions, counts, lengths and the names of settings. It **MUST NOT** hold
+  anything that was read or copied.
 - Undo is offered only once the clipboard has been read, because there is nothing to put
   back before that.
 

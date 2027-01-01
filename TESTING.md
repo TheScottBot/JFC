@@ -24,12 +24,16 @@ The phone suites replace what is on the clipboard. Each says at its top what it 
 | 6.1 and 13.5, panel | `PanelControllerTest`, `FadingClosingTimerTest`, `test/phone.sh` |
 | 13.6, sensitive text | `MaskingTest`, `DisclosureTest`, `EveryKindTest` |
 | 6.2, settings | `SettingsStoreTest`, `SettingsLayoutTest`, `WordingTest` |
+| 13.7 and 13.9, failures and lost settings | `DecisionAttemptTest`, `PanelControllerTest`, `SettingsStoreTest`, `PreferenceFileChoicesTest` |
+| 13.3, late screen text | `ScreenArrivalTest` |
 | 6.4, look | `ThemeTest`, `test/apk.sh` |
 
 ## Not tested automatically
 
 - The fade was measured once from a recording of the phone. `test/phone.sh` checks only that the panel closes.
 - Backup, the setup pages and large text were checked by hand or not at all. The evaluation record says which.
+- A disk that refuses to save and a screen that arrives late are played by stand ins. Neither can be caused on the phone.
+- The limit on waiting for focus was tried by hand. The evaluation record says how.
 - The tile itself is pressed by hand. `test/phone.sh` opens what it opens.
 - Selecting text in another app is done by hand, as Android hides that menu from test tools.
 
