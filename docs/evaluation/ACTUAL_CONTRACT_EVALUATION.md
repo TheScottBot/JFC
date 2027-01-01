@@ -194,6 +194,13 @@ Done on 1 January 2027, on a Pixel 10 Pro with Android 17, API 37, build CP4A.26
   buttons are stacked.
 - Just after an install, adb can report opening a screen that never opened. `test/phone.sh` tries again.
 
+- **An update could stop the swipe for good.** Found in use on 1 January 2027, after this record was first written.
+  Android rebinds the assistant in the middle of its update. If the package is missing at that moment it records no
+  assistant, and the code that follows the update reconnects only when one is recorded (`VoiceInteractionManagerService`,
+  Android 17). Settings still show JFC as chosen. 2 of 8 updates did this. `UpdateReceiver` now marks the service as
+  changed after an update, which makes Android reconnect: a phone in that state recovered, and 16 of 16 updates then
+  kept the assistant (`test/update.sh`). The swipe test had missed it, because it restarts JFC before each case.
+
 ### Readings of the specification
 
 - **Light and dark:** Thyme has one set of colours, which are dark. They are used in both.
@@ -210,7 +217,7 @@ Done on 1 January 2027, on a Pixel 10 Pro with Android 17, API 37, build CP4A.26
 |---|---|
 | Command | `./build.sh`, then `sh test/phone.sh` with the debug app installed and set as the assistant |
 | Toolchain | As in CP1, with Android Gradle plugin 9.5.3, platform 37.0 and build tools 36.0.0 |
-| Tests | 126 passed, none skipped: 95 for cleaning and 31 for the app. 27 checks of the built app passed |
+| Tests | 126 passed, none skipped: 95 for cleaning and 31 for the app. 29 checks of the built app passed |
 | On the phone | 15 of 15 passed |
 | Warnings | None. Warnings and lint findings are errors |
 | Planted faults | 10 of 10 caught, in the permission, the theme, the lock screen, Undo, settings, wording and the swipe's rules |

@@ -19,7 +19,8 @@ permissions=$(printf '%s\n' "$badging" | grep '^uses-permission' || true)
 count=$((count + 1))
 
 # Android finds these by name, so shrinking must leave them alone.
-for class in SwipeAssistantService SwipeSessionService RefusingRecognitionService SettingsActivity SetupActivity; do
+for class in SwipeAssistantService SwipeSessionService RefusingRecognitionService SettingsActivity SetupActivity \
+    UpdateReceiver; do
     has "$class is declared" "$manifest" "fyi.punkdev.jfc.$class"
     has "$class survived shrinking" "$classes" "'Lfyi/punkdev/jfc/$class;'"
 done

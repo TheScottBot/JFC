@@ -12,6 +12,11 @@ phone dumpsys window | grep -q isKeyguardShowing=false || { echo "Unlock the pho
 phone cmd role get-role-holders android.app.role.ASSISTANT | grep -qx "$package" ||
     { echo "Make JFC the assistant first" >&2; exit 1; }
 
+# Opening each invented screen restarts the assistant, which would hide one that Android had already forgotten.
+if phone dumpsys voiceinteraction | grep -q "No active implementation"; then
+    echo "FAILED: Android has forgotten the assistant" >&2; exit 1
+fi
+
 read_phone() { phone 'uiautomator dump /sdcard/jfc.xml >/dev/null 2>&1; cat /sdcard/jfc.xml; rm -f /sdcard/jfc.xml'; }
 # Just after an install Android can report a launch that never happened, with a time of 0.
 invent() {

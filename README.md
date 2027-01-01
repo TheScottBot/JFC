@@ -71,7 +71,7 @@ written as `type(scope): summary` with a short body, and refuse attribution line
 |---|---|
 | `cleaning/` | The cleaning code. Pure Kotlin, so Android cannot creep in |
 | `app/` | The swipe, the panel, settings and setup |
-| `test/` | `apk.sh` checks the built app. `phone.sh` tries the swipe on a phone |
+| `test/` | `apk.sh` checks the built app. `phone.sh` tries the swipe on a phone, `update.sh` an update |
 | `docs/evaluation/` | What was tried on a real phone, and what it showed |
 | `IMPLEMENTATION_DEVIATIONS.md` | Where the work departs from its specification |
 

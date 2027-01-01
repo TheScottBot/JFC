@@ -1,0 +1,26 @@
+#!/bin/sh
+# Updates JFC on a connected phone several times and checks that Android still has it running as the assistant.
+# Run by hand, never by a hook. JFC has to be the assistant already, and the app signed with the key it has there.
+#     sh test/update.sh APK
+# Android rebinds an assistant in the middle of its own update. When the package is missing at that moment it
+# forgets the assistant, still shows it as chosen in settings, and a swipe does nothing.
+set -eu
+app=$1
+package=fyi.punkdev.jfc
+updates=8
+phone() { adb shell "$@" </dev/null; }
+is_running() { ! phone dumpsys voiceinteraction | grep -q "No active implementation"; }
+
+phone cmd role get-role-holders android.app.role.ASSISTANT | grep -qx "$package" ||
+    { echo "Make JFC the assistant first" >&2; exit 1; }
+
+failed=0
+for update in $(seq "$updates"); do
+    # Android starts a stopped assistant again, so every update begins from one that runs.
+    phone am force-stop "$package"; sleep 1
+    is_running || { echo "FAILED: not running before update $update"; exit 1; }
+    adb install --user 0 --no-incremental -r "$app" >/dev/null; sleep 2
+    is_running || { echo "FAILED: forgotten after update $update"; failed=$((failed + 1)); }
+done
+echo "$((updates - failed)) of $updates updates kept the assistant"
+[ "$failed" -eq 0 ]
