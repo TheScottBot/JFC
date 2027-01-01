@@ -1,8 +1,11 @@
 # Testing
 
+You need a JDK, version 17 or later, and the Android SDK with platform 37.0 and build tools 36.0.0. Gradle fetches
+everything else.
+
 | Suite | Command | Where it runs |
 |---|---|---|
-| Everything below that needs no phone, and both builds of the app | `./build.sh` | Any computer with the tools in the README, the hooks, and GitHub |
+| Everything below that needs no phone, and both builds of the app | `./build.sh` | Any computer with the tools above, the hooks, and GitHub |
 | Cleaning | `./gradlew :cleaning:test` | As above |
 | App logic | `./gradlew :app:testDebugUnitTest` | As above |
 | Built app | `sh test/apk.sh`, which `build.sh` runs | As above |
@@ -12,10 +15,38 @@
 | Corner swipe | `sh test/phone.sh`. Add `--install` to put the debug app on the phone first | By hand, on a connected and unlocked phone |
 | Updates | `sh test/update.sh`, followed by the path of a built app, or by nothing for the debug app | As above |
 
-`mise run phone` and `mise run update` start the last two, and ask first. Both use the phone on USB, never an emulator,
-and leave the debug app on it.
+## With mise
+
+[mise](https://mise.jdx.dev) is optional. It fetches the right Java and gives each job one command. Install it with
+`brew install mise`, then run `mise trust` here once.
+
+| Command | What it does |
+|---|---|
+| `mise run check` | Every check, then the app |
+| `mise run hooks` | Turns on the git hooks |
+| `mise run phone` | Puts the test version on your phone and tries every way in, after asking |
+| `mise run update` | Updates the app on your phone eight times, and checks that the swipe survives, after asking |
+
+Each task only calls a script. Gradle stays with its wrapper, and the Android SDK with Android Studio. The last two use
+the phone on USB, never an emulator, and leave the debug app on it.
+
+## The phone suites
 
 `test/phone.sh` replaces what is on the clipboard. Each says at its top what it needs.
+
+## Where things are
+
+| Where | What |
+|---|---|
+| `cleaning/` | The cleaning code. Pure Kotlin, so Android cannot creep in |
+| `app/` | The swipe, the panel, settings and setup |
+| `test/` | `apk.sh` checks the built app. `phone.sh` tries the swipe on a phone, `update.sh` an update |
+| `docs/SPECIFICATION.md` | What JFC is. Anything it does differently is a bug |
+| `docs/evaluation/` | What was tried on a real phone, and what it showed |
+| `IMPLEMENTATION_DEVIATIONS.md` | Where the work departs from its specification |
+
+Work follows the [engineering datum](https://github.com/punkdev-fyi/datum). A change to what JFC does is written into
+the specification no later than the commit that makes it.
 
 ## What covers the specification
 
