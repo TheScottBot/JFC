@@ -117,7 +117,7 @@ class PanelView(context: Context, private val actions: PanelActions) : FrameLayo
         context.getString(R.string.before, shown(reading.recognition.original, reading))
 
     private fun shown(text: String, reading: Reading): String =
-        VisibleText.of(Masking.shown(text, reading.recognition.isSensitive))
+        VisibleText.of(Masking.shown(text, reading.recognition.isSensitive, reading.recognition.disclosure))
 
     private fun statusOf(state: PanelState): Int = when (state.status) {
         PanelStatus.READING -> R.string.status_reading

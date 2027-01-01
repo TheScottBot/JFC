@@ -31,3 +31,6 @@ treated as untrusted:
 - Only Android can start its services.
 - Text marked as sensitive stays hidden in the panel, and stays marked when copied
   or put back.
+- Cards, IBANs, sort codes and one time codes are marked as sensitive when copied.
+  The panel shows the last four characters of a card or an IBAN, and a sort code or
+  a one time code in full.

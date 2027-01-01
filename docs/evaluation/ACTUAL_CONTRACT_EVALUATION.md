@@ -237,3 +237,66 @@ Not cleared. Only the author can say: everyday use on the Pixel, use with TalkBa
 - The messages for screen text turned off, an app that withholds its text, and a saved setting that cannot be
   read, as seen on the phone. Their rules are covered by tests.
 - Undo of a copied image or file from another app. Android may refuse it, and the panel says so if it does.
+
+## CP3: cards, bank details, codes and emails
+
+Done on 1 January 2027, on the same phone as CP2. Started while the author gate of CP2 was still open, at the
+author's request.
+
+### Assumptions
+
+| Assumption | Result |
+|---|---|
+| Commons Validator works without the libraries it depends on | It does. Only its XML rules need them, and JFC uses none of those |
+| It survives release shrinking | It does. The shrunk app cleaned a card, an IBAN and an email address on the phone |
+| One time codes have a known shape | Google's SMS User Consent page gives 4 to 10 letters and digits with at least one digit. JFC takes capitals only, because small letters would match ordinary words |
+
+### Dependency: Commons Validator 1.11.0
+
+| Asked by the datum | Answer |
+|---|---|
+| What it provides | The card check digit, IBAN countries, lengths and check digits, and what counts as an email address |
+| Why not the platform | The Java library has none of these |
+| Maintenance and licence | Maintained by Apache, Apache 2.0. SHA-256 `b7e1dcdc60d581de82934f4600e25af9ad9366730af1704ddcbf459e4dcc85e5` |
+| Security | Parses untrusted text. Input is limited to 10,000 characters first. No network |
+| Size | The shrunk app went from 390,475 to 476,800 bytes, which includes the rest of CP3 |
+| Cost to replace | Three classes: `CardRecogniser`, `IbanRecogniser` and `EmailRecogniser`. No library type appears outside them |
+
+Its list of internet domain endings is fixed in each version, so an address under a newer one is not recognised.
+
+### Readings of the specification
+
+- **A kind found inside other text** causes a question, as a phone number does. A certain match of the whole text
+  explains what is inside it, so the digits of an IBAN are not also offered as a card.
+- **A sort code that could be a date** causes a question on its own. Inside a sentence it is left alone. A date is
+  read with the day, the month or the year first.
+- **Six digits with nothing between them** are not a sort code, because the specification asks for three pairs.
+- **A card number never starts with 0.** One in ten foreign numbers dialled with `00` would pass the check digit.
+- **A code that looks like a year, or is in a text over 500 characters,** causes a question, because copying it
+  drops the rest. Words such as sort code, postcode and discount code do not count as a code word.
+- **Sort codes and one time codes** are shown in full in the panel. Only cards and IBANs are cut to four characters.
+- **A message that also holds a card number** is hidden in the panel.
+
+### Reproduction report
+
+| | |
+|---|---|
+| Command | `./build.sh`, then `sh test/phone.sh` with the debug app installed and set as the assistant |
+| Toolchain | As in CP2 |
+| Tests | 253 passed, none skipped: 215 for cleaning and 38 for the app. 29 checks of the built app passed |
+| On the phone | 31 of 31 passed |
+| Warnings | None. Warnings and lint findings are errors |
+| Planted faults | 20 of 20 caught, in every new recogniser, the masking and the rules between kinds |
+| Copy preview | Dots for a card, an IBAN, a sort code and a one time code. An email address is shown |
+
+`SettingsLayoutTest` from CP2 expected exactly 9 options. The five new kinds bring 10 more, so it now expects 19,
+as the author agreed on 1 January 2027.
+
+### Author gate
+
+Not cleared. Only the author can say that the copy preview hides sensitive results.
+
+### Not checked
+
+- Messages with real codes, which vary more than the invented ones.
+- Copy previews made by other phone makers, and any Android version but 17.

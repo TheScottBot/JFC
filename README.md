@@ -9,7 +9,7 @@ Android apps add spaces to phone numbers to make them readable, then keep them
 when you copy. JFC takes them out, so you can paste.
 
 **There is no release yet.** The app works on a Pixel 10 Pro with Android 17 and
-is being tried out. It handles phone numbers and plain text so far.
+is being tried out.
 
 ## How it works
 
@@ -31,7 +31,21 @@ With the United Kingdom as home, `+44 (0)7400 123456`, `0044 7400 123456` and
 `07400 123 456` all become `07400123456`. You can choose `+44` or `0044` instead.
 A foreign number always keeps its country code.
 
-Cards, bank details, one time codes, emails, prices and links are planned.
+From the clipboard it cleans more than phone numbers:
+
+| You copied | You can paste |
+|---|---|
+| A card number, `4111 1111 1111 1111` | `4111111111111111` |
+| An IBAN, `GB82 WEST 1234 5698 7654 32` | `GB82WEST12345698765432` |
+| A sort code, `12-34-56` | `123456` |
+| A message, `Your code is 123456.` | `123456` |
+| An email address, `Person <person@example.com>` | `person@example.com` |
+
+Each kind has its own settings, and can be cleaned at once, asked about or left
+alone. Where a text could be two things, such as a sort code that could be a date,
+JFC asks.
+
+Prices and links are planned.
 
 ## Privacy
 
@@ -40,6 +54,9 @@ Cards, bank details, one time codes, emails, prices and links are planned.
   assistant no screen text without it.
 - To clean or undo a copy JFC has to read the clipboard, so from Android 12 the
   phone may say that it pasted from it. Text marked as sensitive stays hidden.
+- Cards, bank details and one time codes are marked as sensitive, so Android hides
+  them in its preview. JFC's own panel shows the last four characters of a card or
+  an IBAN.
 - JFC has to be your default assistant, in place of your current one, because that
   is what receives the corner swipe. It reads the screen only when you swipe.
 - Changing assistant makes Android reset two things. **Use text from screen** has
@@ -76,8 +93,10 @@ written as `type(scope): summary` with a short body, and refuse attribution line
 | `IMPLEMENTATION_DEVIATIONS.md` | Where the work departs from its specification |
 
 Phone number rules come from Google's
-[libphonenumber](https://github.com/google/libphonenumber), under Apache 2.0. The
-colours come from the Thyme theme in tfii.
+[libphonenumber](https://github.com/google/libphonenumber). Checks on cards, IBANs
+and email addresses come from
+[Commons Validator](https://github.com/apache/commons-validator). Both are under
+Apache 2.0. The colours come from the Thyme theme in tfii.
 
 ## Licence
 

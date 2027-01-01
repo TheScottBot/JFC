@@ -43,6 +43,8 @@ tasks.test {
 }
 
 dependencies {
+    // Without the four older libraries it brings. Only its XML rules need them, and no class used here touches those.
+    implementation(libs.commons.validator) { isTransitive = false }
     implementation(libs.libphonenumber)
     testImplementation(platform(libs.junit.bom))
     testImplementation(libs.junit.jupiter)

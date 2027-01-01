@@ -43,6 +43,19 @@ class WordingTest {
     }
 
     @Test
+    fun `every form of the later kinds is worded`() {
+        val samples = listOf("4111 1111 1111 1111", "GB82 WEST 1234 5698 7654 32", "12-34-56", "Your code is 123456", "Person <person@example.com>")
+        val recognitions = samples.map { text ->
+            cleaner.clean(ClipboardText(text), CleaningPreferences("GB")).recognitions.single()
+        }
+        assertEquals(samples.size, recognitions.distinctBy { recognition -> recognition.kind }.size)
+        for (recognition in recognitions) {
+            assertEquals(2, recognition.forms.size)
+            for (form in recognition.forms) assertWorded(WordingNames.forForm(recognition.kind.identifier, form.identifier))
+        }
+    }
+
+    @Test
     fun `names are ones Android accepts`() {
         val names = WordingNames.forChoice(PhoneNumberRecogniser.format.identifier, PhoneNumberRecogniser.PLUS)
         assertEquals(listOf("choice_phone_number_format_plus", "choice_plus"), names)

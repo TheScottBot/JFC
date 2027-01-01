@@ -40,8 +40,7 @@ class CornerSwipe(private val cleaner: TextCleaner) {
         }
         val screenReadings = screenOutcome.recognitions.map { recognition -> Reading(recognition, Origin.SCREEN) }
         val clipboardReadings = clipboardOutcome?.recognitions.orEmpty().map { recognition ->
-            val isSensitive = recognition.isSensitive || clipboard?.isSensitive == true
-            Reading(recognition.copy(isSensitive = isSensitive), Origin.CLIPBOARD)
+            Reading(if (clipboard?.isSensitive == true) recognition.hidden() else recognition, Origin.CLIPBOARD)
         }
 
         if (screenReadings.isEmpty()) {
@@ -62,6 +61,12 @@ class CornerSwipe(private val cleaner: TextCleaner) {
             SwipeDecision(screenOutcome.action(), screenReadings, emptyList())
         }
     }
+
+    /** Another app marked the text as sensitive, so it is not for JFC to show more than it otherwise would. */
+    private fun Recognition.hidden(): Recognition = copy(
+        isSensitive = true,
+        disclosure = if (disclosure == Disclosure.FULL) Disclosure.HIDDEN else disclosure,
+    )
 
     private fun noticeFor(screen: ScreenReading, outcome: CleaningOutcome): Notice? = when {
         outcome == CleaningOutcome.TooLong -> Notice.SCREEN_TOO_LONG

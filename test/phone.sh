@@ -32,6 +32,10 @@ swipe() { phone input keyevent KEYCODE_ASSIST; sleep 0.8; }
 # Reading the phone's screen takes longer than the panel stays up. A key press keeps it open.
 hold() { phone input keyevent KEYCODE_TAB; }
 close() { phone input keyevent KEYCODE_BACK; sleep 0.4; }
+# refuse NAME WORDS: what the last expect saw must not hold the words.
+refuse() {
+    if printf '%s' "$contents" | grep -qF "$2"; then echo "FAILED: $1"; failed=1; else echo "ok: $1"; fi
+}
 # expect NAME WORDS...: every one of the words has to be on the phone's screen.
 expect() {
     name=$1; shift
@@ -89,6 +93,31 @@ close; swipe; press +447400123456; sleep 3
 if read_phone | grep -qF "Copied from the screen"; then echo "FAILED: a touched panel closes too"; failed=1
 else echo "ok: a touched panel closes too"; fi
 invent "--ez paste true"; expect "one tap changes the format" "Pasted: +447400123456."
+
+invent "--es texts 'No number here' --es clipboard '4111 1111 1111 1111'"
+swipe; hold; expect "a card shows its last four digits" "Card number, from the clipboard" "•••• 1111"
+refuse "no more of a card is shown" "4111"
+close; invent "--ez paste true"; expect "a card is copied as sensitive" "Pasted, sensitive: 4111111111111111."
+
+invent "--es texts 'No number here' --es clipboard 'GB82 WEST 1234 5698 7654 32'"
+swipe; hold; expect "an IBAN shows its last four characters" "IBAN, from the clipboard" "•••• 5432"
+refuse "no more of an IBAN is shown" "WEST"
+close; invent "--ez paste true"; expect "an IBAN is copied as sensitive" "Pasted, sensitive: GB82WEST12345698765432."
+
+invent "--es texts 'No number here' --es clipboard '12-34-56'"
+swipe; hold; expect "a sort code is cleaned" "Sort code, from the clipboard" "123456"
+close; invent "--ez paste true"; expect "a sort code is copied as sensitive" "Pasted, sensitive: 123456."
+
+invent "--es texts 'No number here' --es clipboard '20-12-25'"
+swipe; hold; expect "a sort code that could be a date is asked about" "Choose what to copy" "201225"; close
+
+invent "--es texts 'No number here' --es clipboard 'Your code is 123456.'"
+swipe; hold; expect "a code is found in its message" "One time code, from the clipboard" "123456"
+close; invent "--ez paste true"; expect "a code is copied as sensitive" "Pasted, sensitive: 123456."
+
+invent "--es texts 'No number here' --es clipboard 'mailto:person@example.com'"
+swipe; hold; expect "an email address is cleaned" "Email address, from the clipboard" "person@example.com"
+close; invent "--ez paste true"; expect "an email address is not sensitive" "Pasted: person@example.com."
 
 invent "--es texts '07400 123456' --es clipboard clean"
 swipe; hold; expect "the panel has a settings button" "Settings"

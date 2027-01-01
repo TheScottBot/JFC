@@ -51,9 +51,11 @@ class TextCleaner(private val recognisers: List<Recogniser>, private val fallbac
             .sortedWith(mostCertainFirst)
             // The same result written differently in two places is one result.
             .distinctBy { recognition -> recognition.kind to recognition.forms }
+            .let { found -> if (source.isExcerpt) found else withWholesGuarded(found) }
         val candidates =
-            if (recognitions.any { recognition -> recognition.isCertain }) recognitions
+            if (recognitions.any { recognition -> recognition.isCertain }) withoutExplainedParts(source, recognitions)
             else recognitions + fallbackRecognitions(source, normalisedTexts, preferences)
+                .map { whole -> whole.asGuardedAs(recognitions) }
 
         val onlyCandidate = candidates.singleOrNull()
         return when {
@@ -64,6 +66,28 @@ class TextCleaner(private val recognisers: List<Recogniser>, private val fallbac
             else -> CleaningOutcome.Apply(onlyCandidate)
         }
     }
+
+    /** The digits of an IBAN can look like a card. Once the whole text is certain to be one thing, they are not. */
+    private fun withoutExplainedParts(source: TextSource, recognitions: List<Recognition>): List<Recognition> {
+        val isWholeTextCertain = recognitions.any { recognition -> recognition.isCertain && !recognition.isPart }
+        // An excerpt has many texts, and one of them explains nothing about the others.
+        if (source.isExcerpt || !isWholeTextCertain) return recognitions
+        return recognitions.filter { recognition -> recognition.isCertain || !recognition.isPart }
+    }
+
+    /** A message can hold a card number as well as its code, and would show it. */
+    private fun withWholesGuarded(recognitions: List<Recognition>): List<Recognition> {
+        val parts = recognitions.filter { recognition -> recognition.isPart }
+        return recognitions.map { found ->
+            if (found.isPart || found.disclosure != Disclosure.FULL) found else found.asGuardedAs(parts)
+        }
+    }
+
+    /** A whole text holds whatever was found in it, so it needs as much care. */
+    private fun Recognition.asGuardedAs(parts: List<Recognition>): Recognition = copy(
+        isSensitive = isSensitive || parts.any { part -> part.isSensitive },
+        disclosure = if (parts.all { part -> part.disclosure == Disclosure.FULL }) disclosure else Disclosure.HIDDEN,
+    )
 
     private fun needsQuestion(recognition: Recognition, preferences: CleaningPreferences): Boolean =
         !recognition.isCertain || preferences.handlingOf(recognition.kind) == KindHandling.ASK_FIRST
@@ -89,6 +113,16 @@ class TextCleaner(private val recognisers: List<Recogniser>, private val fallbac
             .thenBy { recognition -> recognition.kind.identifier }
 
         /** Registers every kind. A new one is added here and nowhere else. */
-        fun withEveryKind(): TextCleaner = TextCleaner(listOf(PhoneNumberRecogniser()), fallback = PlainTextRecogniser())
+        fun withEveryKind(): TextCleaner = TextCleaner(
+            listOf(
+                PhoneNumberRecogniser(),
+                CardRecogniser(),
+                IbanRecogniser(),
+                SortCodeRecogniser(),
+                OneTimeCodeRecogniser(),
+                EmailRecogniser(),
+            ),
+            fallback = PlainTextRecogniser(),
+        )
     }
 }

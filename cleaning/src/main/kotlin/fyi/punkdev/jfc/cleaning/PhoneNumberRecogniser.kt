@@ -24,6 +24,7 @@ class PhoneNumberRecogniser : Recogniser {
                     // No format can hold an extension, so losing one is for the user to accept.
                     isCertain = (capturedText.isExcerpt || match.covers(candidateText)) && !match.number().hasExtension(),
                     isSensitive = false,
+                    isPart = !match.covers(candidateText),
                 )
             }
     }
