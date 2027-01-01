@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pasted">Pasted: %1$s.</string>
+    <string name="pasted_sensitive">Pasted, sensitive: %1$s.</string>
+</resources>

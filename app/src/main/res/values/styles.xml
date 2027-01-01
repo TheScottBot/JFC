@@ -2,6 +2,7 @@
 <!-- Thyme is one dark theme, used whether the phone is set to light or dark. -->
 <resources>
     <dimen name="panel_padding">24dp</dimen>
+    <dimen name="panel_bottom_gap">8dp</dimen>
     <dimen name="spacing">8dp</dimen>
     <dimen name="touch_height">48dp</dimen>
 

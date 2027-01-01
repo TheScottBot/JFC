@@ -1,0 +1,81 @@
+#!/bin/sh
+# End to end checks of the corner swipe on a connected, unlocked phone. Run by hand, never by a hook: it replaces
+# what is on the clipboard. Needs the debug app, set as the assistant, with Use text from screen on and every
+# setting at its default.
+#     sh test/phone.sh
+set -eu
+package=fyi.punkdev.jfc
+failed=0
+phone() { adb shell "$@" </dev/null; }
+
+phone dumpsys window | grep -q isKeyguardShowing=false || { echo "Unlock the phone first" >&2; exit 1; }
+phone cmd role get-role-holders android.app.role.ASSISTANT | grep -qx "$package" ||
+    { echo "Make JFC the assistant first" >&2; exit 1; }
+
+read_phone() { phone 'uiautomator dump /sdcard/jfc.xml >/dev/null 2>&1; cat /sdcard/jfc.xml; rm -f /sdcard/jfc.xml'; }
+# Just after an install Android can report a launch that never happened, with a time of 0.
+invent() {
+    for attempt in 1 2 3; do
+        if phone "am start -S -W -n $package/.InventedScreenActivity $1" | grep -q 'TotalTime: [1-9]'; then
+            sleep 1; return 0
+        fi
+        sleep "$attempt"
+    done
+    echo "The invented screen did not open" >&2; exit 1
+}
+swipe() { phone input keyevent KEYCODE_ASSIST; sleep 0.8; }
+close() { phone input keyevent KEYCODE_BACK; sleep 0.4; }
+# expect NAME WORDS...: every one of the words has to be on the phone's screen.
+expect() {
+    name=$1; shift
+    contents=$(read_phone)
+    for words in "$@"; do
+        printf '%s' "$contents" | grep -qF "$words" || { echo "FAILED: $name: no '$words'"; failed=1; return 0; }
+    done
+    echo "ok: $name"
+}
+# Presses what the last expect saw, before the panel closes by itself.
+press() {
+    bounds=$(printf '%s' "$contents" | tr '>' '\n' | grep -F "text=\"$1" | sed -n '1s/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]".*/\1 \2 \3 \4/p')
+    [ -n "$bounds" ] || { echo "FAILED: nothing to press: $1"; failed=1; return 0; }
+    # shellcheck disable=SC2086 # Four numbers, split on purpose.
+    set -- $bounds
+    phone input tap $((($1 + $3) / 2)) $((($2 + $4) / 2)); sleep 0.6
+}
+
+invent "--es texts 'Invented Person|07400 123456' --es clipboard clean"
+swipe; expect "one number is copied" "Copied from the screen" "07400123456" "Undo"
+press Undo; expect "Undo says so" "The clipboard is back as it was"
+close; invent "--ez paste true"; expect "Undo put the original back" "Pasted: clean."
+
+invent "--es texts '07400 123456|0121 234 5678' --es clipboard clean"
+swipe; expect "several numbers are listed" "Choose what to copy" "07400123456" "01212345678"
+press 01212345678; expect "one tap copies the chosen one" "Copied from the screen"
+close; invent "--ez paste true"; expect "the chosen one is on the clipboard" "Pasted: 01212345678."
+
+invent "--es texts 'No number here' --es clipboard '0121 234 5678'"
+swipe; expect "with no number the clipboard is cleaned" "Cleaned the clipboard" "01212345678"; close
+
+invent "--es texts 'No number here' --es clipboard clean"
+swipe; expect "nothing to clean" "Nothing to clean"; close
+
+invent "--es texts '07400 123456' --es clipboard '0121 234 5678'"
+swipe; expect "a recent clipboard is offered too" "Choose what to copy" "from the screen" "from the clipboard"; close
+
+invent "--es texts '07400 123456' --es clipboard clean --ez keyboard true"
+swipe; expect "the panel shows while a keyboard is open" "Copied from the screen" "Close"; close
+
+invent "--es texts 'No number here' --es clipboard ' invented secret ' --ez sensitive true"
+swipe; expect "a sensitive copy stays hidden" "Cleaned the clipboard" "Was: ••••"
+press Undo; close; invent "--ez paste true"
+expect "Undo keeps the sensitive flag" "Pasted, sensitive:  invented secret ."
+
+invent "--es texts '07400 123456' --es clipboard clean"
+swipe; sleep 7
+if read_phone | grep -qF "Copied from the screen"; then echo "FAILED: the panel closes by itself"; failed=1
+else echo "ok: the panel closes by itself"; fi
+
+invent "--es texts '07400 123456' --es clipboard clean"
+swipe; expect "the panel has a settings button" "Settings"
+press Settings; sleep 0.5; expect "it opens the settings" "Just Fucking Copy" "Phone format"; close
+exit $failed

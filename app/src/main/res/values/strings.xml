@@ -17,7 +17,7 @@
     <string name="notice_screen_withheld">This app gave no screen text, so JFC looked at the clipboard.</string>
     <string name="notice_screen_turned_off">Use text from screen is turned off, so JFC looked at the clipboard. Settings shows where to turn it on.</string>
     <string name="notice_screen_too_long">There is too much text on this screen to check, so JFC looked at the clipboard.</string>
-    <string name="notice_clipboard_too_long">The clipboard holds more than 10,000 characters, so it was left alone.</string>
+    <string name="notice_clipboard_too_long">The clipboard holds too much text to clean, so it was left alone. The limit in characters is %1$,d.</string>
     <string name="notice_clipboard_unread">Android did not let JFC read the clipboard.</string>
     <string name="notice_restored">A saved setting could not be read and is back at its default: %1$s</string>
     <string name="action_undo">Undo</string>

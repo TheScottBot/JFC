@@ -7,6 +7,7 @@ import android.text.Spanned
 import android.text.TextUtils
 import android.text.style.ForegroundColorSpan
 import android.text.style.RelativeSizeSpan
+import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
@@ -23,16 +24,29 @@ class ThymeViews(private val context: Context) {
         layoutParams = spaced()
     }
 
+    /** The heading of a new part of the page, set apart from what is above it. */
+    fun sectionHeading(words: CharSequence): TextView = text(R.style.ThymeHeading, words).apply {
+        (layoutParams as LinearLayout.LayoutParams).topMargin = pixels(R.dimen.panel_padding)
+    }
+
     fun button(words: CharSequence, onPress: () -> Unit): Button = Button(context, null, 0, R.style.ThymeButton).apply {
         text = words
         layoutParams = spaced()
         setOnClickListener { onPress() }
     }
 
+    /** A button with two lines, which reads better from the edge than centred. */
+    fun detailedButton(words: CharSequence, onPress: () -> Unit): Button = button(words, onPress).apply {
+        gravity = Gravity.START or Gravity.CENTER_VERTICAL
+    }
+
     fun choice(): RadioButton = RadioButton(context, null, 0, R.style.ThymeButton).apply {
         id = View.generateViewId()
-        setButtonDrawable(R.drawable.choice_mark)
-        compoundDrawablePadding = pixels(R.dimen.corner_radius)
+        // Beside the text and not in Android's own place for it, which is hard against the edge.
+        buttonDrawable = null
+        setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.choice_mark, 0, 0, 0)
+        compoundDrawablePadding = pixels(R.dimen.spacing)
+        gravity = Gravity.START or Gravity.CENTER_VERTICAL
         setTextColor(context.getColorStateList(R.color.choice_text))
         // The saved settings decide what is ticked, not what was ticked when the screen was last drawn.
         isSaveEnabled = false

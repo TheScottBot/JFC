@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Keyboard focus is a thick ring. On the selected fill it is drawn inside, in the colour that shows there. -->
-<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="@color/divider_colour">
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="@color/press">
     <item>
         <selector>
             <item android:state_checked="true" android:state_focused="true">

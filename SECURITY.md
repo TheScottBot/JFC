@@ -14,7 +14,20 @@ There is no release yet. Once there is, only the latest one gets fixes.
 Nothing it reads. Text from the screen, the clipboard and other apps is all
 treated as untrusted:
 
-- Text over 10,000 characters is refused, never cut short.
+- Text over 10,000 characters is refused, never cut short. So is a screen with more
+  than 2,000 pieces of text.
 - The cleaning code has no access to Android, files or the network.
 
-The app itself is not written yet. This file will cover it when it is.
+## What the app does
+
+- It requests one permission, for screen text. It has no internet access. A check
+  on the built app fails on any other permission.
+- It reads the screen only on a corner swipe, looks only for phone numbers and lets
+  go of the text when the panel closes. It asks for no screenshot and does not run
+  from the lock screen.
+- Only settings are stored, and Android may back them up. Screen text and copied
+  text are never stored.
+- The log holds actions, counts and lengths, never text.
+- Only Android can start its services.
+- Text marked as sensitive stays hidden in the panel, and stays marked when copied
+  or put back.

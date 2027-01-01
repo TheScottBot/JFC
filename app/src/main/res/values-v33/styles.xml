@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- From Android 13 a preview of every copy covers the bottom corner, where Undo would be. This clears it. -->
+    <dimen name="panel_bottom_gap">112dp</dimen>
+</resources>

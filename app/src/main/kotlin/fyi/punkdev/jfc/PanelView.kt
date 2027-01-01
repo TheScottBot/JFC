@@ -14,6 +14,7 @@ import android.widget.TextView
 import fyi.punkdev.jfc.ThymeViews.Companion.keepClearOfSystemBars
 import fyi.punkdev.jfc.ThymeViews.Companion.shortened
 import fyi.punkdev.jfc.cleaning.CleanedForm
+import fyi.punkdev.jfc.cleaning.NormalisedText
 import fyi.punkdev.jfc.cleaning.Notice
 import fyi.punkdev.jfc.cleaning.Origin
 import fyi.punkdev.jfc.cleaning.Reading
@@ -52,13 +53,26 @@ class PanelView(context: Context, private val actions: PanelActions) : FrameLayo
         // Close is there for a screen reader. The space around the panel would only be an unnamed button.
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
         keepClearOfSystemBars()
+        if (resources.configuration.fontScale >= LARGE_TEXT) stackButtons()
+    }
+
+    /** Side by side, large text would break in the middle of a word. */
+    private fun stackButtons() {
+        val buttons = findViewById<LinearLayout>(R.id.buttons)
+        buttons.orientation = LinearLayout.VERTICAL
+        for (index in 0 until buttons.childCount) {
+            buttons.getChildAt(index).layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+            ).apply { topMargin = resources.getDimensionPixelSize(R.dimen.spacing) }
+        }
     }
 
     fun render(state: PanelState, restoredSettings: String?) {
         status.text = context.getString(statusOf(state))
         undo.visibility = if (state.canUndo) VISIBLE else GONE
         contents.removeAllViews()
-        for (notice in state.notices) contents.addView(views.text(R.style.ThymeDescription, context.getString(wordsFor(notice))))
+        for (notice in state.notices) contents.addView(views.text(R.style.ThymeDescription, wordsFor(notice)))
         restoredSettings?.let { names ->
             contents.addView(views.text(R.style.ThymeDescription, context.getString(R.string.notice_restored, names)))
         }
@@ -77,7 +91,7 @@ class PanelView(context: Context, private val actions: PanelActions) : FrameLayo
         val form = recognition.forms.first()
         val detail = wording.origin(reading) + "\n" + before(reading)
         val words = views.twoLines(shown(form.text, reading), detail, isSelected = false)
-        contents.addView(views.button(words) { actions.choose(reading, form) }.shortened())
+        contents.addView(views.detailedButton(words) { actions.choose(reading, form) }.shortened())
     }
 
     private fun addForms(reading: Reading, chosenForm: CleanedForm?) {
@@ -115,12 +129,13 @@ class PanelView(context: Context, private val actions: PanelActions) : FrameLayo
         PanelStatus.UNDO_FAILED -> R.string.status_undo_failed
     }
 
-    private fun wordsFor(notice: Notice): Int = when (notice) {
-        Notice.SCREEN_WITHHELD -> R.string.notice_screen_withheld
-        Notice.SCREEN_TURNED_OFF -> R.string.notice_screen_turned_off
-        Notice.SCREEN_TOO_LONG -> R.string.notice_screen_too_long
-        Notice.CLIPBOARD_TOO_LONG -> R.string.notice_clipboard_too_long
-        Notice.CLIPBOARD_UNREAD -> R.string.notice_clipboard_unread
+    private fun wordsFor(notice: Notice): String = when (notice) {
+        Notice.SCREEN_WITHHELD -> context.getString(R.string.notice_screen_withheld)
+        Notice.SCREEN_TURNED_OFF -> context.getString(R.string.notice_screen_turned_off)
+        Notice.SCREEN_TOO_LONG -> context.getString(R.string.notice_screen_too_long)
+        Notice.CLIPBOARD_TOO_LONG ->
+            context.getString(R.string.notice_clipboard_too_long, NormalisedText.MAXIMUM_LENGTH)
+        Notice.CLIPBOARD_UNREAD -> context.getString(R.string.notice_clipboard_unread)
     }
 
     override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
@@ -141,5 +156,9 @@ class PanelView(context: Context, private val actions: PanelActions) : FrameLayo
     override fun onRequestSendAccessibilityEvent(child: View, event: AccessibilityEvent): Boolean {
         if (event.eventType == AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED) actions.touched()
         return super.onRequestSendAccessibilityEvent(child, event)
+    }
+
+    private companion object {
+        const val LARGE_TEXT = 1.5f
     }
 }

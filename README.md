@@ -6,11 +6,10 @@ on screen lands on your clipboard, without the spaces that web forms refuse.
 Android apps add spaces to phone numbers to make them readable, then keep them
 when you copy. JFC takes them out, so you can paste.
 
-**There is no app to install yet.** The swipe has been proven on a Pixel 10 Pro
-with Android 17, and the cleaning code is written and tested. The app around them
-comes next.
+**There is no release yet.** The app works on a Pixel 10 Pro with Android 17 and
+is being tried out. It handles phone numbers and plain text so far.
 
-## How it will work
+## How it works
 
 1. Open a contact, or anything else showing a phone number.
 2. Swipe in from a bottom corner.
@@ -20,7 +19,11 @@ comes next.
 |---|---|
 | One number | Copies it clean |
 | Several numbers | Asks which one |
+| A number, and something copied in the last minute that needs cleaning | Offers both |
 | No number | Cleans what is already on the clipboard |
+
+The panel shows what was copied, offers the other formats and can undo it. Settings
+open from the panel or the app's icon.
 
 With the United Kingdom as home, `+44 (0)7400 123456`, `0044 7400 123456` and
 `07400 123 456` all become `07400123456`. You can choose `+44` or `0044` instead.
@@ -33,18 +36,21 @@ Cards, bank details, one time codes, emails, prices and links are planned.
 - No internet access, no analytics, and nothing you copy is stored.
 - One permission, `READ_ASSIST_STRUCTURE_SCREEN_CONTENT`. Android 17 gives an
   assistant no screen text without it.
+- To clean or undo a copy JFC has to read the clipboard, so from Android 12 the
+  phone may say that it pasted from it. Text marked as sensitive stays hidden.
 - JFC has to be your default assistant, in place of your current one, because that
   is what receives the corner swipe. It reads the screen only when you swipe.
 - Changing assistant makes Android reset two things. **Use text from screen** has
   to be turned on, and holding the power button may need setting back to how you
   had it. Circle to Search is not affected.
 
-JFC will support Android 10 and later.
+JFC supports Android 10 and later. It has only been tried on Android 17.
 
 ## Working on it
 
-You need a JDK, version 17 or later. Gradle fetches everything else. This runs
-every check:
+You need a JDK, version 17 or later, and the Android SDK with platform 37.0 and
+build tools 36.0.0. Gradle fetches everything else. This runs every check and
+builds the app:
 
 ```bash
 ./build.sh
@@ -62,11 +68,14 @@ written as `type(scope): summary` with a short body, and refuse attribution line
 | Where | What |
 |---|---|
 | `cleaning/` | The cleaning code. Pure Kotlin, so Android cannot creep in |
+| `app/` | The swipe, the panel, settings and setup |
+| `test/` | `apk.sh` checks the built app. `phone.sh` tries the swipe on a phone |
 | `docs/evaluation/` | What was tried on a real phone, and what it showed |
 | `IMPLEMENTATION_DEVIATIONS.md` | Where the work departs from its specification |
 
 Phone number rules come from Google's
-[libphonenumber](https://github.com/google/libphonenumber), under Apache 2.0.
+[libphonenumber](https://github.com/google/libphonenumber), under Apache 2.0. The
+colours come from the Thyme theme in tfii.
 
 ## Licence
 

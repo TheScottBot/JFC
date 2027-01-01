@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Shown only while pressed. By default Android also tints a focused row, which makes its text hard to read. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:alpha="0.3" android:color="@color/divider_colour" android:state_pressed="true" />
+    <item android:color="@android:color/transparent" />
+</selector>

@@ -8,7 +8,9 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom"
-        android:layout_margin="8dp"
+        android:layout_marginHorizontal="@dimen/spacing"
+        android:layout_marginTop="@dimen/spacing"
+        android:layout_marginBottom="@dimen/panel_bottom_gap"
         android:accessibilityPaneTitle="@string/panel_title"
         android:background="@drawable/panel_background"
         android:clickable="true"
@@ -38,6 +40,7 @@
         </ScrollView>
 
         <LinearLayout
+            android:id="@+id/buttons"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"

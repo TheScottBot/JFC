@@ -44,7 +44,7 @@ class SettingsActivity : Activity() {
         page.addView(restoredNotice)
         page.addView(views.button(getString(R.string.open_setup), ::openSetup))
         for (section in setup.sections) {
-            page.addView(views.text(R.style.ThymeHeading, wording.section(section.identifier)))
+            page.addView(views.sectionHeading(wording.section(section.identifier)))
             for (option in section.options) {
                 page.addView(views.text(R.style.ThymeSubheading, wording.option(option)))
                 page.addView(if (option.choices.size > MOST_CHOICES_SHOWN) listButtonFor(option) else groupFor(option))
@@ -97,7 +97,7 @@ class SettingsActivity : Activity() {
     /** An option with too many choices to show at once, such as a country, opens a list instead. */
     private fun listButtonFor(option: CleaningOption): View {
         var currentPreferences = CleaningPreferences(null)
-        val button = views.button("") { openList(option, currentPreferences) }
+        val button = views.detailedButton("") { openList(option, currentPreferences) }
         refreshers += { preferences ->
             currentPreferences = preferences
             describe(button, option, preferences.choiceFor(option), preferences, isSelected = false)

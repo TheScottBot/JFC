@@ -172,3 +172,56 @@ Where the text left room, this is what was built:
 
 - The prose scan the datum asks for on every change is planned in CP5. Until then dashes are checked by hand.
 - The regular expressions have run on desktop Java only. CP2 has to run them on a phone.
+
+## CP2: the app
+
+Done on 1 January 2027, on a Pixel 10 Pro with Android 17, API 37, build CP4A.261205.008.B3.
+
+### Assumptions
+
+| Assumption | Result |
+|---|---|
+| Library resources survive release shrinking | They do. The shrunk app found and cleaned a number on another app's screen, and `test/apk.sh` checks that the files are there |
+| The panel and the keyboard do not collide | They do not. Android hides the keyboard when the panel opens |
+| The regular expressions work on Android | They do. Four shapes of text just under the length limit took 39 to 195 ms, from swipe to decision |
+
+### Found on the phone
+
+- **Android's preview of a copy covers the bottom corner.** It sat on top of Undo and Settings for as long as the
+  panel was open. Apps cannot turn it off, so from Android 13 the panel stays 112 dp above the bottom.
+- **Android tints a focused row**, which made its text hard to read. The tint now shows only while pressing.
+- **Large text broke a button's label in the middle of a word.** From one and a half times the usual size the
+  buttons are stacked.
+- Just after an install, adb can report opening a screen that never opened. `test/phone.sh` tries again.
+
+### Readings of the specification
+
+- **Light and dark:** Thyme has one set of colours, which are dark. They are used in both.
+- **A screen over its limits** is refused whole, because one cut short could hide a second number.
+- **An extension on screen** causes a question, as it does on the clipboard.
+- **Sensitive text** is hidden completely. Showing the last four characters is for cards and IBANs, in CP3.
+- **Formatting alone** counts as something to clean.
+- **The panel closes** after 5 seconds, or longer where the person has asked Android for more time.
+- **Settings are backed up** by Android. That setup was seen is not, as a new phone needs it again.
+
+### Reproduction report
+
+| | |
+|---|---|
+| Command | `./build.sh`, then `sh test/phone.sh` with the debug app installed and set as the assistant |
+| Toolchain | As in CP1, with Android Gradle plugin 9.5.3, platform 37.0 and build tools 36.0.0 |
+| Tests | 126 passed, none skipped: 95 for cleaning and 31 for the app. 27 checks of the built app passed |
+| On the phone | 15 of 15 passed |
+| Warnings | None. Warnings and lint findings are errors |
+| Planted faults | 10 of 10 caught, in the permission, the theme, the lock screen, Undo, settings, wording and the swipe's rules |
+
+### Author gate
+
+Not cleared. Only the author can say: everyday use on the Pixel, use with TalkBack, and the look beside tfii.
+
+### Not checked
+
+- Any Android version but 17, and any phone but this one.
+- The messages for screen text turned off, an app that withholds its text, and a saved setting that cannot be
+  read, as seen on the phone. Their rules are covered by tests.
+- Undo of a copied image or file from another app. Android may refuse it, and the panel says so if it does.
