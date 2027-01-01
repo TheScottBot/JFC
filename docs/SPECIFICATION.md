@@ -1,0 +1,463 @@
+# JFC: Just Fucking Copy, specification
+
+Version 2, dated 1 January 2027. Replaces version 1 of the same date, which
+existed only in conversation.
+
+## Applying the datum
+
+- **Datum:** engineering datum version 2, 20 September 2026.
+- **Optional modules:** none. Module A does not apply because Kotlin is memory
+  safe. Module B does not apply because this is one product.
+- **Beyond the datum:** the rules for reading the screen in section 4, and the
+  limit on steps in section 1.
+- **Identifiers:** `CP` is a phase of this document and `CD` is a decision.
+
+### What had and had not been read
+
+Read from source on 1 January 2027:
+
+- JFN at commit `1fa2dc2`: application source, manifest, build files, hooks,
+  continuous integration and F-Droid recipe
+- the theme file and the ClearURLs rules file at the commits in section 8
+- the build files and licences of the chosen libraries
+
+Not read, and therefore Plan stage work:
+
+- the datum's three reference repositories
+- the full Android documentation pages behind section 3, which were read only as
+  search extracts
+
+Nothing in this document has been run on an Android device by its author. The
+owner has confirmed by hand that, with a third party assistant selected, the
+corner swipe opens that assistant and Circle to Search still works.
+
+## 1. Purpose
+
+Android apps add spaces to phone numbers to make them readable, then keep those
+spaces when the number is copied. Strict web forms reject them, and removing them
+by hand on a phone is fiddly.
+
+JFC is an Android app that puts a clean copy on the clipboard. Swipe in from a
+bottom corner, then paste.
+
+- **MUST** take fewer steps than copying a number and removing its spaces by hand.
+- **MUST NOT** affect Circle to Search or the power button.
+- **MUST** request no permissions, including internet.
+- **MUST** store settings only, never screen text or copied content.
+- **MUST** ask when more than one reading is plausible.
+
+Removing whitespace and link tracking is the core job and is always on.
+Everything else is the user's choice.
+
+JFC supports Android 10 and later.
+
+## 2. What it is not
+
+- It does not expand short links, convert currency or check that an account
+  exists. Each of those needs internet.
+- It does not add an entry to another app's copy menu or to the paste bubble over
+  an empty text box. Android offers no way to do either.
+- It is not a voice assistant. It occupies the assistant role only to receive the
+  gesture.
+
+## 3. Platform facts
+
+Each row **MUST** be confirmed against the full page during the Plan stage.
+
+| Fact | Consequence | Source |
+|---|---|---|
+| An app needs focus, or to be the current keyboard, to read the clipboard from Android 10 | Read only once the JFC window has focus | [Android 10 privacy changes](https://developer.android.com/about/versions/10/privacy/changes) |
+| Android 12 and later tell the user when an app reads the clipboard | Unavoidable, so the README explains it | [Secure clipboard handling](https://developer.android.com/privacy-and-security/risks/secure-clipboard-handling) |
+| A sensitive flag keeps a clip out of the copy preview | Set it on cards, bank details and one time codes | [Android 13 behaviour changes](https://developer.android.com/about/versions/13/behavior-changes-all) |
+| The default assistant can receive the text of the screen being viewed | Read the number without a copy first | [Assistant content](https://developer.android.com/training/articles/assistant) |
+| The user can turn off screen text for the assistant | Fall back to the clipboard and say why | [Assistant content](https://developer.android.com/training/articles/assistant) |
+| Launching from a tile with a plain intent throws in apps targeting Android 14 or later | Use the pending intent form from API 34 and the older form below it | [Android 14 behaviour changes](https://developer.android.com/about/versions/14/behavior-changes-14) |
+| A text selection action is told whether the text is read only, and can return a replacement | Replace in place when editable, otherwise copy | [Intent reference](https://developer.android.com/reference/android/content/Intent) |
+
+## 4. Ways in
+
+| Way in | Input | Output | Role |
+|---|---|---|---|
+| Corner swipe, as the default assistant | Screen text, then clipboard | Clipboard | Main |
+| Quick Settings tile | Clipboard | Clipboard | Extra |
+| Share sheet, plain text | Shared text | Clipboard | Extra |
+| Text selection, read only | Selection | Clipboard | Extra |
+| Text selection, editable | Selection | Replaces the selection and leaves the clipboard alone | Extra |
+
+The extras serve anyone who keeps another assistant. All ways in **MUST** share
+one cleaning path.
+
+### 4.1 The corner swipe
+
+| JFC finds | It does |
+|---|---|
+| One phone number on screen | Copies it clean, confirms briefly and closes |
+| Several phone numbers on screen | Lists them, and one tap copies the chosen one |
+| A phone number on screen, and a clipboard changed in the last minute that needs cleaning | Offers both |
+| No phone numbers on screen | Cleans the clipboard |
+| Nothing to clean | Says so and closes |
+
+- Numbers that are the same once parsed count as one, however they are written.
+- Only phone numbers are read from the screen in this version. Every other kind is
+  cleaned from the clipboard.
+- **MUST NOT** use a screenshot, the microphone or the lock screen.
+- **MUST** discard screen text when the JFC window closes.
+- If the app being viewed withholds its text, JFC **MUST** say so and clean the
+  clipboard instead.
+
+### 4.2 Input limits
+
+Clipboard, shared and selected text is limited to 10,000 characters. Screen text
+is limited to 2,000 pieces of 10,000 characters each.
+
+## 5. What gets cleaned
+
+| Kind | Recognised when | Checked by |
+|---|---|---|
+| Phone number | Valid for its country code or for the home country | libphonenumber |
+| Card | Valid card number of 13 to 19 digits | Commons Validator |
+| IBAN | Valid length and check digits for its country | Commons Validator |
+| Email | One address, with or without a `mailto:` prefix or a display name | Commons Validator |
+| Link | Starts with `http` or `https` | ClearURLs rules |
+| Sort code | Three pairs of digits that cannot be a date | JFC |
+| One time code | An English code word such as OTP or passcode, and exactly one candidate | JFC |
+| Price | One amount with a currency symbol or code | JFC, using Java locale data |
+| Plain text | Nothing else matches | JFC |
+
+### 5.1 Phone numbers
+
+The examples use a number reserved for fiction, to show the formats only.
+libphonenumber rejects it as invalid, so section 12 says what tests use instead.
+
+| Found | Result with the United Kingdom as home |
+|---|---|
+| `01632 960123` | `01632960123` |
+| `+44 1632 960123` | `01632960123` |
+| `+44 (0)1632 960123` | `01632960123` |
+| `0044 1632 960123` | `01632960123` |
+
+- The default is the `0` form, however the number was written.
+- The `0` form applies only to home country numbers. Others use the foreign
+  number setting, because dropping their country code makes a different number.
+- **MUST NOT** hold dialling rules or country lists in JFC. It only removes the
+  remaining punctuation and swaps `+` for `00`.
+- An extension **MUST** cause a question, because no output format can hold one.
+- A home style number that is not valid for the home country is treated as plain
+  text, and the panel offers it with its spaces removed.
+
+### 5.2 Prices
+
+| Copied | United Kingdom or Ireland | Germany |
+|---|---|---|
+| `£1,234.50` | `1234.50` | `1234,50` |
+| `1.234,50 €` | `1234.50` | `1234,50` |
+| `10,50 €` | `10.50` | `10,50` |
+| `1.234 €` | Ask: `1234` or `1.234` | `1234` |
+
+- With both marks present, the last is the decimal mark.
+- **MUST** ask when the locale's reading gives more decimal places than the
+  currency uses. Guessing wrong there is an error of a thousand times.
+- **MUST NOT** infer a locale from the currency. Ireland and Germany share the euro
+  and write it differently.
+- Spaces and apostrophes count as thousands separators.
+
+### 5.3 Links
+
+- Apply the ClearURLs tracking rules and exceptions, and unwrap its redirect links.
+  None of this needs internet.
+- Keep referral tags, because some people share them on purpose.
+- Ignore the file's blocking rules. JFC cleans links and does not block them.
+- Everything not removed **MUST** stay byte for byte, unless the link was
+  unwrapped.
+
+### 5.4 Plain text
+
+Remove formatting, invisible characters, and leading and trailing whitespace.
+Spaces between words stay.
+
+## 6. Interface
+
+### 6.1 Panel
+
+A small dialogue at the bottom of the screen, showing:
+
+- what was recognised, with before and after; cards and IBANs show only their last
+  four characters
+- every other format, one tap each, always including one with no spaces
+- Undo, which restores the original clip and its sensitive flag
+- a button for settings
+
+| Result | Behaviour |
+|---|---|
+| One certain match | Copies at once, then closes after the system's recommended accessibility timeout unless touched |
+| One certain match in editable text | Replaces and closes at once; Undo belongs to the host app |
+| Uncertain, or the kind is set to ask first | Changes nothing until the user chooses |
+
+### 6.2 Settings
+
+Opened from the app icon or the panel.
+
+| Setting | Choices, default first |
+|---|---|
+| Phone format | `0`, `+` or `00` |
+| Home country | From the phone, or any that libphonenumber supports |
+| Foreign numbers, when `0` is chosen | `+` or `00` |
+| Card | Digits only, or groups of four |
+| IBAN | No spaces, or groups of four |
+| Sort code | Six digits, or pairs joined by hyphens |
+| Link | Keep the text around it, or link only |
+| One time code | Code only, or whole message |
+| Email | Address only, or keep the display name |
+| Price locale | From the phone, or pick one |
+| Price decimal mark | Match the locale, always a full stop, or always a comma |
+| Currency symbol | Remove, or keep |
+| Brackets in plain text | Keep, or remove |
+| Smart quotes | Keep, or straighten |
+| Line breaks | Keep, or join |
+| Panel | Closes by itself, or stays open |
+
+- Every kind also offers Clean automatically (the default), Ask first, or Leave
+  alone. Leave alone still gets the core cleaning.
+- Each choice shows a live example.
+- A format tapped in the panel changes that copy only, never the default.
+- Reset restores every default, after confirming.
+- An unreadable saved setting returns to its default, with a visible notice and a
+  log entry.
+
+### 6.3 First run
+
+Opening JFC for the first time explains the corner swipe and links to the two
+system settings it needs: the default assistant, and the swipe itself. It **MUST**
+say plainly that JFC replaces the current assistant, and that it sees the screen
+only when the user swipes.
+
+### 6.4 Look
+
+The icon, panel and settings use the Thyme theme in both light and dark mode.
+
+| Use | Token |
+|---|---|
+| Background | `panel_fill` |
+| Cleaned text and headings | `primary_text` |
+| Settings descriptions | `secondary_text` |
+| Original text and labels | `dim_text` |
+| Dividers | `divider_colour` |
+| Selected format | `selection_fill` and `selection_text`, with a tick |
+| Border and keyboard focus | `outline_colour` |
+
+Type is Android's own, so it follows the user's text size. The panel has to be
+readable one handed and outdoors, so every text pairing **MUST** meet WCAG AA
+contrast.
+
+## 7. Design
+
+Two Gradle modules, so the compiler keeps Android out of the logic:
+
+- `cleaning`: pure Kotlin and the libraries in section 8
+- `app`: assistant, tile, activities, settings storage and clipboard
+
+```kotlin
+interface Recogniser {
+    val kind: ContentKind
+    val options: List<CleaningOption>
+
+    fun recognise(
+        capturedText: NormalisedText,
+        preferences: CleaningPreferences,
+    ): List<Recognition>
+}
+
+data class Recognition(
+    val kind: ContentKind,
+    val forms: List<CleanedForm>, // The user's default comes first.
+    val isCertain: Boolean,
+    val isSensitive: Boolean,
+)
+```
+
+| Part | Sole responsibility |
+|---|---|
+| `NormalisedText` | Length limit, invisible characters and unusual spaces |
+| `SeparatorRemover` | Removing spaces and punctuation, for every kind |
+| One `Recogniser` per kind | Recognising, formatting and declaring its options |
+| `TextCleaner` | Turning all matches into one outcome: apply, ask, or nothing to clean |
+| `TrackingRules` | Reading and applying the ClearURLs file |
+| `TextSource` | Supplying text and the kinds it accepts, one per way in |
+| `TextDestination` | Delivering the result to the clipboard or the selection |
+
+- The screen is a `TextSource` like any other. It accepts phone numbers only, and
+  widening that **MUST NOT** need a change to `TextCleaner`.
+- The outcome **MUST NOT** depend on the order of recognisers.
+- The panel and settings screen **MUST** build themselves from the recognisers. A
+  new kind takes one class and one registration.
+- All recognisers **MUST** share one table driven test harness.
+- Library types **MUST NOT** appear outside the recogniser that uses them.
+- A phone number inside longer copied text is a match but not a certain one, so it
+  causes a question.
+
+Assistant services stay bound while JFC holds the role. The always running part
+**MUST** do nothing until the user swipes.
+
+## 8. Dependencies and copied files
+
+| What | Version | Licence |
+|---|---|---|
+| [libphonenumber](https://github.com/google/libphonenumber) | `v9.0.46` | Apache 2.0 |
+| [Commons Validator](https://github.com/apache/commons-validator) | `1.11.0` | Apache 2.0 |
+| [ClearURLs rules](https://github.com/ClearURLs/Rules), `data.min.json` | commit `0024e1640fb7fe28be7309963685946e37e575dc` | LGPL 3.0 |
+| tfii, `shared/theme/thyme.json` | commit `18ce48f` | the author's own |
+
+SHA-256 digests:
+
+```text
+a5caba925ac314621c6f007bed3c9192bb20e225cec30571ab4a557e90683da1  data.min.json
+cd33c81b1d900a5d6bddf3553463e035cb46ddf77f6445c7e37bb5cb3b4b5c12  thyme.json
+```
+
+- Both files are exact copies, and continuous integration checks their digests.
+- ClearURLs ships with its own licence beside it. JFC itself is MIT.
+- Android colours are generated from `thyme.json`, never typed in.
+- Commons Validator brings four older Apache libraries. If it cannot work without
+  them, raise swapping its IBAN check for
+  [jbanking](https://github.com/marcwrobel/jbanking), which has no runtime
+  dependencies.
+- The Plan stage records the remaining dependency facts the datum asks for.
+
+## 9. What changes from JFN
+
+**Keep:** the build, hooks, continuous integration, F-Droid recipe and minimum
+Android version.
+
+**Change:**
+
+- App ID `fyi.punkdev.jfc`, its own signing key, and a fresh hook history baseline.
+- The test of the built app fails on any requested permission.
+- JFN uses the implicit `it` parameter and short names. The datum wins.
+- JFN turns off a backup lint check because it stores nothing. JFC stores settings,
+  so that reason no longer holds.
+- JFN writes its error messages and theme colours by hand. JFC uses string
+  resources and generated colours.
+- Add the datum's prose scan and the documents JFN lacks.
+
+`SECURITY.md` and `PRIVACY.md` are both required, because JFC reads untrusted
+text that may hold personal data.
+
+## 10. Decisions
+
+| | Settled as | Why |
+|---|---|---|
+| **CD1** | libphonenumber for phone numbers | Maintained, and home grown rules go wrong abroad |
+| **CD2** | English only for one time codes in this version | More languages raise the risk of wrong matches |
+| **CD3** | Brackets are a setting, kept by default | Some brackets are content |
+| **CD4** | Commons Validator for cards, IBANs and emails | One maintained library covers all three |
+| **CD5** | ClearURLs rules, bundled unmodified | Maintained, and works offline |
+| **CD6** | The corner swipe is the main way in | See below |
+
+None are open.
+
+**Rejected for CD6:**
+
+| Route | Why not |
+|---|---|
+| Entry in the Contacts copy menu | Android has no way to add one |
+| Entry in the paste bubble | Android offers it only when text is selected |
+| Tile as the main way in | More effort than deleting a space |
+| Accessibility service | Far more access than the job needs |
+| JFC as a keyboard | Still an extra step, with a worrying system warning |
+| Plugin for another keyboard | Means giving up Gboard |
+| Row on the contact card | Needs contact permissions that Android is restricting |
+| Tapping the back of the phone | Does not suit a case and grip |
+
+## 11. Phases
+
+### CP0: prove the corner swipe
+
+- **Work:** a throwaway assistant that reads the screen and copies one clean phone
+  number.
+- **Excluded:** settings, theme, panel and every other kind, because none of it
+  matters if this fails.
+- **Assumptions to verify:** Contacts shares its text with an assistant; the
+  assistant window can read the clipboard; Android accepts an assistant with no
+  voice features; no permission has to be requested.
+- **Tests first:** one number, several, duplicates and none, from invented screen
+  text.
+- **Done when:** the tests pass. **Author gate:** 20 swipes in a row on a contact
+  paste clean on the author's Pixel, and Circle to Search and the power button
+  behave as before.
+
+If Contacts withholds its text, stop and raise it. Copying first and then swiping
+would still work, but fails the limit on steps in section 1.
+
+CP0 code is discarded. Its findings are recorded and kept.
+
+### CP1: cleaning core and phone numbers
+
+- **Work:** the `cleaning` module, `TextCleaner`, phone numbers and plain text, with
+  their options.
+- **Excluded:** Android code, so the logic is proven alone.
+- **Assumptions to verify:** the size libphonenumber adds; that the Java version
+  matches the Python port used to check the examples in this document.
+- **Tests first:** every format and option, a bracketed `0`, extensions, foreign
+  numbers, a number invalid at home, a number inside a sentence, oversized input.
+- **Done when:** the tests pass and a planted Android import fails the build.
+
+### CP2: the app
+
+- **Work:** the corner swipe, panel, Undo, settings, first run and Thyme.
+- **Excluded:** other kinds and the extra ways in, so the main route is proven with
+  known behaviour.
+- **Assumptions to verify:** library resources survive release shrinking; the panel
+  and keyboard do not collide.
+- **Tests first:** every row of the table in 4.1, source and destination doubles,
+  Undo, settings after a restart, options from an invented recogniser appearing with
+  no screen changes, generated colours, contrast, no permissions.
+- **Done when:** the checks pass. **Author gate:** everyday use on the author's
+  Pixel, use with TalkBack, and the look judged beside tfii.
+
+### CP3: cards, bank details, codes and emails
+
+- **Work:** those recognisers, their options and the sensitive flag.
+- **Excluded:** checking whether an account exists, which needs internet.
+- **Assumptions to verify:** Commons Validator without its older dependencies; how
+  real one time code messages are laid out.
+- **Tests first:** failed checksums, a sort code that could be a date, two candidate
+  codes, cards against phone numbers.
+- **Done when:** the checks pass. **Author gate:** the copy preview hides sensitive
+  results.
+
+### CP4: prices, links and the extra ways in
+
+- **Work:** price and link recognisers, the ClearURLs reader, the tile, share sheet
+  and text selection.
+- **Excluded:** currency conversion and short link expansion, which need internet.
+- **Assumptions to verify:** Android and desktop Java agree on decimal marks; every
+  ClearURLs pattern works on Android; replacing selected text works in Chrome.
+- **Tests first:** the price table in 5.2, yen, a currency with three decimal
+  places, encoded links, fragments, redirects, links inside text.
+- **Done when:** the checks pass. **Author gate:** a price copied from a real German
+  site, and each extra way in tried once.
+
+### CP5: release
+
+- **Work:** required documents, store listing and F-Droid recipe.
+- **Excluded:** new behaviour.
+- **Assumptions to verify:** F-Droid accepts the libraries, the bundled rules and
+  the two module build.
+- **Tests first:** the prose scan fails on a planted violation.
+- **Done when:** continuous integration and the F-Droid build pass. **Author gate:**
+  the signed release installed and used.
+
+## 12. Fixtures
+
+Valid phone numbers in tests come from libphonenumber's own examples. Numbers
+reserved for fiction, such as the one in section 5.1, serve as invalid ones.
+
+## Appendix: checked and not checked
+
+| Claim | Status |
+|---|---|
+| Phone number formats, including the bracketed `0` and a number invalid at home | Run through the Python port of libphonenumber, 9.0.46, with a real number that is not recorded here |
+| Decimal marks for the United Kingdom, Ireland and Germany | Run on desktop Java 21 |
+| All 1,098 ClearURLs patterns tried compile | Run on desktop Java 21 |
+| Corner swipe and Circle to Search work together | Confirmed by the author on their own phone with a third party assistant |
+| Everything JFC itself would do on Android | Not checked; CP0 |
