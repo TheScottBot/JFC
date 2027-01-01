@@ -66,6 +66,13 @@ class TextCleanerTest {
     }
 
     @Test
+    fun `an uncertain match is never applied, even with nothing beside it`() {
+        val unsure = InventedRecogniser("unsure", false)
+        val outcome = TextCleaner(listOf(unsure), fallback = silent).clean("some text", preferencesWith())
+        assertEquals(Ask(unsure.recognitions), outcome)
+    }
+
+    @Test
     fun `text that nothing recognises is cleaned as plain text`() {
         assertEquals(Apply(plainRecognitionOf("some text")), clean(silent))
     }

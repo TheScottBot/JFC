@@ -11,7 +11,7 @@ class PlainTextRecogniser : Recogniser {
         if (preferences.choiceFor(quotes) == STRAIGHTEN) {
             cleanedText = cleanedText.replace(smartSingleQuote, "'").replace(smartDoubleQuote, "\"")
         }
-        if (preferences.choiceFor(lineBreaks) == JOIN) cleanedText = cleanedText.replace(lineBreakWithSpaces, " ")
+        if (preferences.choiceFor(lineBreaks) == JOIN) cleanedText = joinLines(cleanedText)
         cleanedText = cleanedText.trim()
         if (cleanedText.isEmpty()) return emptyList()
 
@@ -23,6 +23,10 @@ class PlainTextRecogniser : Recogniser {
             Recognition(kind, forms.distinctBy { form -> form.text }, isCertain = true, isSensitive = false),
         )
     }
+
+    // Splitting stays quick on a long run of spaces, where one pattern for a break and its spaces does not.
+    private fun joinLines(text: String): String =
+        text.split(lineBreak).map { line -> line.trim() }.filter { line -> line.isNotEmpty() }.joinToString(" ")
 
     companion object {
         const val CLEANED = "cleaned"
@@ -40,6 +44,6 @@ class PlainTextRecogniser : Recogniser {
         private val bracket = Regex("[\\[\\](){}]")
         private val smartSingleQuote = Regex("[\\u2018-\\u201B]")
         private val smartDoubleQuote = Regex("[\\u201C-\\u201F]")
-        private val lineBreakWithSpaces = Regex("\\s*[\\n\\r\\x0B\\f\\u0085\\u2028\\u2029]\\s*")
+        private val lineBreak = Regex("[\\n\\r\\x0B\\f\\u0085\\u2028\\u2029]")
     }
 }
