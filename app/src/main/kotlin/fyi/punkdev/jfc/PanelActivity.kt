@@ -23,7 +23,7 @@ abstract class PanelActivity : Activity(), PanelHost {
     override fun onCreate(savedState: Bundle?) {
         super.onCreate(savedState)
         setContentView(presenter.view)
-        presenter.begin()
+        presenter.begin(showsReading = false)
     }
 
     override fun close() = finish()
@@ -45,7 +45,7 @@ class ClipboardActivity : PanelActivity() {
     /** The tile was pressed again before the panel closed. */
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        presenter.begin()
+        presenter.begin(showsReading = false)
         if (presenter.view.hasWindowFocus()) focusGained()
     }
 

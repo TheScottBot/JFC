@@ -30,7 +30,7 @@ class SwipeSession(context: Context) : VoiceInteractionSession(context), PanelHo
         super.onShow(arguments, showFlags)
         val newSwipe = PendingSwipe(ClipboardDestination(context.getSystemService(ClipboardManager::class.java)))
         swipe = newSwipe
-        presenter.begin()
+        presenter.begin(showsReading = true)
         if (userDisabledShowContext and SHOW_WITH_ASSIST != 0) newSwipe.screen = ScreenReading.TurnedOff
         presenter.after(LONGEST_WAIT_MILLISECONDS) { stopWaiting(newSwipe) }
         if (presenter.view.hasWindowFocus()) focusGained()

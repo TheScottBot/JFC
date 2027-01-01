@@ -5,6 +5,7 @@ import android.content.Intent
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import android.view.View
 import android.view.accessibility.AccessibilityManager
 import fyi.punkdev.jfc.cleaning.CleanedForm
 import fyi.punkdev.jfc.cleaning.CleaningPreferences
@@ -47,9 +48,13 @@ class PanelPresenter(private val themedContext: Context, private val host: Panel
     /** True from the moment there is enough to decide on. */
     val isDecided get() = decision != null
 
-    /** Shows that JFC is reading, until [decide] has something to show. */
-    fun begin() {
+    /**
+     * Gets ready for [decide]. Where there is nothing to wait for, the panel stays out of sight until it has a result,
+     * and a selection replaced at once never shows it.
+     */
+    fun begin(showsReading: Boolean) {
         forget()
+        view.visibility = if (showsReading) View.VISIBLE else View.INVISIBLE
         // Not when it closes, or a faded panel would flash as it goes.
         view.showFully()
         startedAt = SystemClock.elapsedRealtime()
@@ -87,7 +92,10 @@ class PanelPresenter(private val themedContext: Context, private val host: Panel
         decidedController.begin(made)
     }
 
-    private fun render(state: PanelState) = view.render(state, restoredSettings)
+    private fun render(state: PanelState) {
+        view.render(state, restoredSettings)
+        if (state.status != PanelStatus.READING) view.visibility = View.VISIBLE
+    }
 
     /** As long as the person has asked Android to give them, in its accessibility settings. */
     private fun timeShown(): Long =

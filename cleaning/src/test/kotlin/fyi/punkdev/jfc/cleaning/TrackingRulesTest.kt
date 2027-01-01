@@ -67,7 +67,7 @@ class TrackingRulesTest {
             "https://l.facebook.com/l.php?u=https%3A%2F%2Fwww.google.com%2Furl%3Fq%3Dhttps%253A%252F%252Fexample.com%252F",
             "https://example.com/",
         ),
-        LinkCase("a target in the path", "https://www.google.com/amp/s/example.com/a%20b", "https://example.com/a%20b"),
+        LinkCase("a target in the path", "https://www.google.com/amp/s/example.com/a%26b", "https://example.com/a%26b"),
         LinkCase(
             "a space in the target stays encoded",
             "https://www.google.com/url?q=https://example.com/a%20b",
@@ -75,7 +75,7 @@ class TrackingRulesTest {
         ),
         unchanged("a target that is not a link", "https://out.reddit.com/a?url=javascript%3Aalert(1)"),
         unchanged("a target that is another app", "https://out.reddit.com/a?url=intent%3A%2F%2Fexample.com"),
-        unchanged("a target with a hidden line break", "https://out.reddit.com/a?url=https%3A%2F%2Fexample.com%0Ab"),
+        unchanged("a target with a hidden line break", "https://out.reddit.com/a?url=https%3A%2F%2Fexample.com%2Fa%0Ab"),
         unchanged("a target that does not decode", "https://out.reddit.com/a?url=https%3A%2F%2Fexample.com%FF"),
     ).map { case ->
         DynamicTest.dynamicTest(case.name) {

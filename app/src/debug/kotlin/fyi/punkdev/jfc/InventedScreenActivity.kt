@@ -6,6 +6,7 @@ import android.content.Intent
 import android.content.res.Configuration
 import android.os.Bundle
 import android.view.ContextThemeWrapper
+import android.view.View
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -22,7 +23,7 @@ import fyi.punkdev.jfc.cleaning.TextCleaner
 /**
  * A made up screen for test/phone.sh to swipe on. In the debug app only, and only adb may open it.
  * Takes screen texts split by a bar, a text to put on the clipboard, and whether to show a keyboard or the clipboard.
- * It can also select a text for JFC to replace, or open what the tile opens.
+ * With a keyboard it can have a text typed already. It can also select a text for JFC to replace, or open what the tile opens.
  */
 class InventedScreenActivity : Activity() {
     private val clipboard by lazy { getSystemService(ClipboardManager::class.java) }
@@ -36,7 +37,13 @@ class InventedScreenActivity : Activity() {
         for (line in intent.getStringExtra("texts").orEmpty().split("|")) {
             page.addView(TextView(this).apply { text = line })
         }
-        if (intent.hasExtra("keyboard")) page.addView(EditText(this).apply { post { requestFocus() } })
+        if (intent.hasExtra("keyboard")) {
+            page.addView(EditText(this).apply {
+                id = View.generateViewId() // Android offers "Clean with JFC" only where there is one.
+                setText(intent.getStringExtra("typed"))
+                post { requestFocus() }
+            })
+        }
         intent.getStringExtra("selection")?.let { text ->
             val request = Intent(Intent.ACTION_PROCESS_TEXT).setClass(this, HandedTextActivity::class.java)
             startActivityForResult(request.putExtra(Intent.EXTRA_PROCESS_TEXT, text), 0)

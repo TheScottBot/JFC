@@ -18,6 +18,8 @@ The phone suites replace what is on the clipboard. Each says at its top what it 
 |---|---|
 | 5 and 13.4, what gets cleaned | One test class for each recogniser, and `EveryKindTest` |
 | 13.2, permission and assistant | `test/apk.sh`, `test/update.sh` |
+| 5.2, 5.3 and 13.4, prices and links | `PriceRecogniserTest`, `TrackingRulesTest`, `LinkRecogniserTest` |
+| 4 and 13.4, the extra ways in | `SingleTextTest`, `HandedTextTest`, `PanelControllerTest`, `test/phone.sh` |
 | 4.1 and 13.3, what is read from the screen | `CornerSwipeTest`, `EveryKindTest`, `test/phone.sh` |
 | 6.1 and 13.5, panel | `PanelControllerTest`, `FadingClosingTimerTest`, `test/phone.sh` |
 | 13.6, sensitive text | `MaskingTest`, `DisclosureTest`, `EveryKindTest` |
@@ -28,7 +30,14 @@ The phone suites replace what is on the clipboard. Each says at its top what it 
 
 - The fade was measured once from a recording of the phone. `test/phone.sh` checks only that the panel closes.
 - Backup, the setup pages and large text were checked by hand or not at all. The evaluation record says which.
-- There is no fuzz run. Each kind is given hostile text at the length limit, and has to finish in time.
+- The tile itself is pressed by hand. `test/phone.sh` opens what it opens.
+- Selecting text in another app is done by hand, as Android hides that menu from test tools.
+
+## Fuzz run
+
+`FuzzTest` is part of the cleaning tests. It puts 5,000 made up texts through every kind with settings picked at random.
+Each has to finish in time, and a cleaned link must have nothing left to clean. The texts change on every run, and a
+failure prints the seed that brings its text back. Hostile text at the length limit is in `EveryKindTest`.
 
 ## Author gates
 
@@ -36,3 +45,4 @@ The phone suites replace what is on the clipboard. Each says at its top what it 
 |---|---|
 | CP2 | Everyday use on the Pixel, use with TalkBack, and the look beside tfii |
 | CP3 | The copy preview hides sensitive results |
+| CP4 | A price copied from a real German site, and each extra way in tried once |
