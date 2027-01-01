@@ -94,6 +94,12 @@ if read_phone | grep -qF "Copied from the screen"; then echo "FAILED: a touched 
 else echo "ok: a touched panel closes too"; fi
 invent "--ez paste true"; expect "one tap changes the format" "Pasted: +447400123456."
 
+invent "--es texts '07400 123456' --es clipboard clean"
+# Focus is the camera button half pressed. It is a button of the phone's own, as volume is, and does nothing here.
+swipe; phone input keyevent KEYCODE_FOCUS; sleep 4
+if read_phone | grep -qF "Copied from the screen"; then echo "FAILED: a button of the phone leaves the time alone"; failed=1
+else echo "ok: a button of the phone leaves the time alone"; fi
+
 invent "--es texts 'No number here' --es clipboard '4111 1111 1111 1111'"
 swipe; hold; expect "a card shows its last four digits" "Card number, from the clipboard" "•••• 1111"
 refuse "no more of a card is shown" "4111"

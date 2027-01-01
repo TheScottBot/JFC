@@ -171,7 +171,8 @@ class PanelView(context: Context, private val actions: PanelActions) : FrameLayo
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-        actions.usedWithoutTouch()
+        // Volume and the like are buttons of the phone, and say nothing about how the panel is used.
+        if (!event.isSystem) actions.usedWithoutTouch()
         return super.dispatchKeyEvent(event)
     }
 

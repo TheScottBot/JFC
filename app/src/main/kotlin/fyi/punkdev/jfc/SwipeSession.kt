@@ -3,6 +3,7 @@ package fyi.punkdev.jfc
 import android.content.ClipboardManager
 import android.content.Context
 import android.os.Bundle
+import android.os.SystemClock
 import android.service.voice.VoiceInteractionSession
 import android.view.ContextThemeWrapper
 import android.view.View
@@ -24,6 +25,7 @@ class SwipeSession(context: Context) : VoiceInteractionSession(context), PanelHo
 
     private val presenter = PanelPresenter(ContextThemeWrapper(context, R.style.Thyme), this)
     private var swipe: PendingSwipe? = null
+    private var lastClosedAt: Long? = null
 
     override fun onCreateContentView(): View = presenter.view
 
@@ -40,6 +42,10 @@ class SwipeSession(context: Context) : VoiceInteractionSession(context), PanelHo
     override fun onHandleAssist(state: AssistState) {
         val currentSwipe = swipe ?: return
         if (!state.isFocused || currentSwipe.screen != null) return
+        if (ScreenArrival.isFromEarlierSwipe(state.assistStructure?.acquisitionStartTime ?: 0, lastClosedAt)) {
+            Journal.warn("screen text of an earlier swipe arrived late and was dropped")
+            return
+        }
         val windows = state.assistStructure?.windowParts()
         currentSwipe.screen = if (windows == null) ScreenReading.Withheld else ScreenReading.Texts(ScreenTexts.readFrom(windows))
         decideWhenReady(currentSwipe)
@@ -83,6 +89,7 @@ class SwipeSession(context: Context) : VoiceInteractionSession(context), PanelHo
     override fun close() = hide()
 
     override fun onHide() {
+        lastClosedAt = SystemClock.uptimeMillis()
         forgetSwipe()
         super.onHide()
     }

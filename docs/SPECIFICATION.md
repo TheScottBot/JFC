@@ -517,6 +517,8 @@ accepts phone numbers only" in section 7.
   the user has turned screen text off, or the screen is over a limit. It also says
   when the clipboard is too long or could not be read.
 - An app that sends nothing within 1.5 seconds counts as withholding its text.
+- Screen text that was read before the panel last closed belongs to an earlier swipe. It
+  is dropped if it arrives late, and never used for a later swipe.
 
 ### 13.4 What gets cleaned
 
@@ -619,6 +621,8 @@ touched" in section 6.1.
 - A touch brings it back and starts the time again.
 - A screen reader or a keyboard holds it open until the next action. So do a question,
   and the setting that keeps it open.
+- The phone's own buttons, such as volume, are not a keyboard. They leave the time as it
+  is.
 - Where animations are turned off it does not fade.
 - Pressing outside the panel closes it.
 - From Android 13 the panel sits 112 dp above the bottom, clear of Android's own preview
