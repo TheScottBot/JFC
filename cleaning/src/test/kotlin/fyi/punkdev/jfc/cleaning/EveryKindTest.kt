@@ -33,6 +33,33 @@ class EveryKindTest {
     }
 
     @Test
+    fun `a link alone explains the numbers in it`() {
+        assertApplies(LinkRecogniser.KIND, "https://example.com/4111111111111111", "https://example.com/4111111111111111?gclid=x")
+    }
+
+    @Test
+    fun `a message with a code and a link is still a code`() {
+        assertApplies(OneTimeCodeRecogniser.KIND, "123456", "Your code is 123456. See https://example.com/?gclid=x")
+    }
+
+    @Test
+    fun `a link explains nothing about the text around it`() {
+        val outcome = clean("Call 07400 123456 or see https://example.com/?gclid=x")
+        assertTrue(outcome is CleaningOutcome.Ask)
+        assertEquals(
+            listOf("Call 07400 123456 or see https://example.com/", "07400123456"),
+            outcome.recognitions.map { found -> found.forms.first().text },
+        )
+    }
+
+    @Test
+    fun `text with a link is as guarded as a card number beside it`() {
+        val text = clean("Card 4111 1111 1111 1111 at https://example.com/").recognitions
+            .single { found -> found.kind == LinkRecogniser.KIND }
+        assertEquals(true to Disclosure.HIDDEN, text.isSensitive to text.disclosure)
+    }
+
+    @Test
     fun `a number that is both a card and a phone number causes a question`() {
         // From Russia, 810 dials abroad, so these digits are also a British mobile number.
         val outcome = clean(BOTH_CARD_AND_PHONE, region = "RU")
@@ -153,7 +180,10 @@ class EveryKindTest {
 
     @Test
     fun `text at the limit does not hold anything up`() {
-        val shapes = listOf("4", "41 ", "4111 1111 1111 1112 ", "GB82 ", "GB82 WEST ", "12-34-", "code 1234 ", "a@", "a@b.", "@", "a.", "<a@b.com")
+        val shapes = listOf(
+            "4", "41 ", "4111 1111 1111 1112 ", "GB82 ", "GB82 WEST ", "12-34-", "code 1234 ", "a@", "a@b.", "@", "a.", "<a@b.com",
+            "https://", "https://a.b/?c ", "https://a.b/?utm_source=c&",
+        )
         for (shape in shapes) {
             val text = shape.repeat(NormalisedText.MAXIMUM_LENGTH / shape.length)
             val elapsed = measureTimeMillis { clean(text) }

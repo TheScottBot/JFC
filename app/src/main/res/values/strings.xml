@@ -31,6 +31,7 @@
     <string name="section_sort_code">Sort code</string>
     <string name="section_one_time_code">One time code</string>
     <string name="section_email">Email address</string>
+    <string name="section_link">Link</string>
     <string name="section_plain_text">Plain text</string>
     <string name="section_panel">Panel</string>
     <string name="option_handling">When JFC finds this</string>
@@ -42,6 +43,7 @@
     <string name="option_sort_code_format">Sort code format</string>
     <string name="option_one_time_code_content">What to copy from a message</string>
     <string name="option_email_content">What to copy from an email address</string>
+    <string name="option_link_content">What to copy from text with a link</string>
     <string name="option_plain_text_brackets">Brackets</string>
     <string name="option_plain_text_quotes">Smart quotes</string>
     <string name="option_plain_text_line_breaks">Line breaks</string>
@@ -64,6 +66,8 @@
     <string name="choice_message">The whole message</string>
     <string name="choice_address">Only the address</string>
     <string name="choice_with_name">Keep the name</string>
+    <string name="choice_with_text">Keep the text around it</string>
+    <string name="choice_link_only">Only the link</string>
     <string name="choice_from_phone">From the phone</string>
     <string name="choice_by_itself">The panel closes by itself</string>
     <string name="choice_stays_open">The panel stays open</string>
@@ -77,6 +81,8 @@
     <string name="form_message">The whole message</string>
     <string name="form_address">Only the address</string>
     <string name="form_with_name">With the name</string>
+    <string name="form_with_text">With the text around it</string>
+    <string name="form_link_only">Only the link</string>
     <string name="form_cleaned">Cleaned</string>
     <string name="form_no_spaces">No spaces</string>
     <string name="example">%1$s → %2$s</string>

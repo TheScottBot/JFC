@@ -1,0 +1,93 @@
+package fyi.punkdev.jfc.cleaning
+
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertThrows
+import org.junit.jupiter.api.DynamicTest
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.TestFactory
+
+class TrackingRulesTest {
+    private val rules = TrackingRules.bundled
+
+    private class LinkCase(val name: String, val link: String, val cleaned: String)
+
+    private fun unchanged(name: String, link: String) = LinkCase(name, link, link)
+
+    @TestFactory
+    fun `links come out clean`(): List<DynamicTest> = listOf(
+        LinkCase("tracking goes", "https://example.com/a?utm_source=x&fbclid=y", "https://example.com/a"),
+        LinkCase("what is left keeps its order", "https://example.com/?b=1&utm_medium=x&a=2", "https://example.com/?b=1&a=2"),
+        LinkCase("names in capitals", "HTTPS://EXAMPLE.com/?UTM_Source=x&A=1", "HTTPS://EXAMPLE.com/?A=1"),
+        LinkCase("a name written in percent codes", "https://example.com/?%75tm_source=x&a=1", "https://example.com/?a=1"),
+        LinkCase("a name after an encoded question mark", "https://example.com/?%3Futm_source=x&a=1", "https://example.com/?a=1"),
+        LinkCase("a name with no value", "https://example.com/?a=1&gclid", "https://example.com/?a=1"),
+        LinkCase("tracking in the fragment", "https://example.com/?a=1#utm_source=x&b=2", "https://example.com/?a=1#b=2"),
+        LinkCase("a fragment of tracking alone", "https://example.com/#utm_source=x", "https://example.com/"),
+        LinkCase("a rule of one site", "https://www.youtube.com/watch?v=abc&feature=share", "https://www.youtube.com/watch?v=abc"),
+        LinkCase(
+            "tracking in the path",
+            "https://www.amazon.co.uk/Thing/dp/B000000000/ref=sr_1_1?keywords=a&a=1",
+            "https://www.amazon.co.uk/Thing/dp/B000000000?a=1",
+        ),
+        unchanged("an anchor is a place on the page", "https://www.google.com/a#source"),
+        unchanged("referral tags are shared on purpose", "https://www.amazon.co.uk/dp/B000000000?tag=person-21"),
+        unchanged("a general referral name", "https://example.com/?ref=person"),
+        unchanged("a blocked site is only a link", "https://ad.doubleclick.net/a?b=1"),
+        unchanged("an exception to the rules", "https://accounts.google.com/o/oauth2/auth?source=x"),
+        unchanged("every byte of the rest", "https://example.com/a%2Fb/%7e//;c?d=%20+%c3%A9&&e=&=f?#%2f&g"),
+        unchanged("an empty query and fragment", "https://example.com/?#"),
+        unchanged("a percent sign that encodes nothing", "https://example.com/?100%=a&b=%zz"),
+        LinkCase(
+            "an encoded redirect",
+            "https://www.google.com/url?q=https%3A%2F%2Fexample.com%2Fa%3Fb%3D1&sa=D&ust=1",
+            "https://example.com/a?b=1",
+        ),
+        LinkCase(
+            "a redirect encoded in part, as Google Docs writes them",
+            "https://www.google.com/url?q=https://example.com/a%3Fb%3D1%26c%3D2&sa=D",
+            "https://example.com/a?b=1&c=2",
+        ),
+        LinkCase(
+            "encoding that belongs to the target",
+            "https://l.facebook.com/l.php?u=https%3A%2F%2Fexample.com%2F%3Fq%3Da%2526b&h=x",
+            "https://example.com/?q=a%26b",
+        ),
+        LinkCase(
+            "a target encoded twice",
+            "https://out.reddit.com/a?url=https%253A%252F%252Fexample.com%252Fa",
+            "https://example.com/a",
+        ),
+        LinkCase(
+            "the target is cleaned too",
+            "https://l.facebook.com/l.php?u=https%3A%2F%2Fexample.com%2F%3Fa%3D1%26fbclid%3Dx&h=y",
+            "https://example.com/?a=1",
+        ),
+        LinkCase(
+            "a redirect in a redirect",
+            "https://l.facebook.com/l.php?u=https%3A%2F%2Fwww.google.com%2Furl%3Fq%3Dhttps%253A%252F%252Fexample.com%252F",
+            "https://example.com/",
+        ),
+        LinkCase("a target in the path", "https://www.google.com/amp/s/example.com/a%20b", "https://example.com/a%20b"),
+        LinkCase(
+            "a space in the target stays encoded",
+            "https://www.google.com/url?q=https://example.com/a%20b",
+            "https://example.com/a%20b",
+        ),
+        unchanged("a target that is not a link", "https://out.reddit.com/a?url=javascript%3Aalert(1)"),
+        unchanged("a target that is another app", "https://out.reddit.com/a?url=intent%3A%2F%2Fexample.com"),
+        unchanged("a target with a hidden line break", "https://out.reddit.com/a?url=https%3A%2F%2Fexample.com%0Ab"),
+        unchanged("a target that does not decode", "https://out.reddit.com/a?url=https%3A%2F%2Fexample.com%FF"),
+    ).map { case ->
+        DynamicTest.dynamicTest(case.name) {
+            assertEquals(case.cleaned, rules.cleaned(case.link))
+            assertEquals(case.cleaned, rules.cleaned(case.cleaned), "cleaning again changes nothing")
+        }
+    }
+
+    @Test
+    fun `a file that is not as expected is refused, not read in part`() {
+        for (file in listOf("", "{}", "[]", """{"providers":{"a":{}}}""", """{"providers":{}} x""", """{"providers":{"a":1}}""")) {
+            assertThrows(IllegalArgumentException::class.java, { TrackingRules.from(file) }, file)
+        }
+    }
+}

@@ -577,6 +577,23 @@ Adds to section 5.
 - Invisible characters stay where they change what is seen, as in Persian, Hindi and
   compound emoji.
 
+#### Links
+
+Adds to section 5.3.
+
+- Applying the rules repeats until nothing is left to remove, so the target of a
+  redirect is cleaned too.
+- A redirect is unwrapped only to another web link. The encoding the redirect added is
+  undone, and any that belongs to the target stays.
+- A name alone after the hash is a place on the page, so it stays.
+- With several links in one text, all are cleaned. Link only gives each once, one per
+  line.
+- The plain text settings apply to the text around a link, and never to the link.
+- Punctuation that ends the sentence is not part of a link, and neither is a closing
+  bracket that was opened before it.
+- A link explains nothing about the text around it. A phone number beside one still
+  causes a question. A one time code message that also holds a link is still a code.
+
 ### 13.5 Panel
 
 Replaces "then closes after the system's recommended accessibility timeout unless

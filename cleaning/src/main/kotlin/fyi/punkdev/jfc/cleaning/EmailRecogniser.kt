@@ -1,6 +1,5 @@
 package fyi.punkdev.jfc.cleaning
 
-import java.net.URLDecoder
 import org.apache.commons.validator.routines.EmailValidator
 
 /** What counts as an address comes from Commons Validator. This takes off what is wrapped around it. */
@@ -14,7 +13,7 @@ class EmailRecogniser : Recogniser {
 
         val link = mailLink.matchEntire(candidateText)
         if (link != null) {
-            val address = decoded(link.groupValues[1])?.takeIf(::isAddress) ?: return emptyList()
+            val address = PercentCodes.decoded(link.groupValues[1])?.takeIf(::isAddress) ?: return emptyList()
             return listOf(recognitionOf(candidateText, address, "", preferences))
         }
 
@@ -52,13 +51,6 @@ class EmailRecogniser : Recogniser {
     /** A slash is allowed before the at sign, but in practice it means a link. */
     private fun isAddress(text: String): Boolean =
         text.length <= LONGEST_ADDRESS && '/' !in text && validator.isValid(text)
-
-    /** In a link a plus stands for itself, where the decoder would make it a space. */
-    private fun decoded(address: String): String? = try {
-        URLDecoder.decode(address.replace("+", "%2B"), "UTF-8")
-    } catch (_: IllegalArgumentException) {
-        null
-    }
 
     companion object {
         val KIND = ContentKind("email")

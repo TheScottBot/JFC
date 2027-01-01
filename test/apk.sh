@@ -55,4 +55,11 @@ COLOURS
 unzip -l "$apk" | grep -q 'com/google/i18n/phonenumbers/data/PhoneNumberMetadataProto_GB' ||
     { echo "FAILED: the phone number rules are in the app" >&2; exit 1; }
 count=$((count + 1))
+
+# The link rules are an exact copy, and their licence has to travel with them.
+for file in data.min.json LICENSE; do
+    unzip -p "$apk" "clearurls/$file" | cmp -s - "$here/cleaning/src/main/resources/clearurls/$file" ||
+        { echo "FAILED: $file of the link rules is in the app unchanged" >&2; exit 1; }
+    count=$((count + 1))
+done
 echo "$count app checks passed"

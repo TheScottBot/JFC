@@ -44,7 +44,14 @@ class WordingTest {
 
     @Test
     fun `every form of the later kinds is worded`() {
-        val samples = listOf("4111 1111 1111 1111", "GB82 WEST 1234 5698 7654 32", "12-34-56", "Your code is 123456", "Person <person@example.com>")
+        val samples = listOf(
+            "4111 1111 1111 1111",
+            "GB82 WEST 1234 5698 7654 32",
+            "12-34-56",
+            "Your code is 123456",
+            "Person <person@example.com>",
+            "See https://example.com/",
+        )
         val recognitions = samples.map { text ->
             cleaner.clean(ClipboardText(text), CleaningPreferences("GB")).recognitions.single()
         }

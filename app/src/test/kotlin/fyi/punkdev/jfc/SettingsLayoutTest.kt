@@ -21,7 +21,7 @@ class SettingsLayoutTest {
     fun `no two options share an identifier, because that is what they are saved under`() {
         val identifiers = layoutOf(SettingsLayout.sectionsFor(TextCleaner.withEveryKind().everyRecogniser))
             .flatMap { (_, options) -> options }
-        assertEquals(19, identifiers.size)
+        assertEquals(21, identifiers.size)
         assertEquals(identifiers.distinct(), identifiers)
     }
 }

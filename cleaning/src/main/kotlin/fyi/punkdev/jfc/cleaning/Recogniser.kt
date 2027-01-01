@@ -18,6 +18,7 @@ data class Recognition(
     val isSensitive: Boolean,
     val disclosure: Disclosure = Disclosure.FULL,
     val isPart: Boolean = false, // Found among other text, which a certain match of all of it explains.
+    val hasOtherText: Boolean = false, // Keeps the text around it, so it explains nothing about that text.
 ) {
     /** What would be copied. The same result can be written differently in two places. */
     val result: Pair<ContentKind, CleanedForm> get() = kind to forms.first()

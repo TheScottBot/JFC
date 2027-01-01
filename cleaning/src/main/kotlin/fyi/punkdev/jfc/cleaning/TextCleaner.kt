@@ -71,10 +71,14 @@ class TextCleaner(private val recognisers: List<Recogniser>, private val fallbac
 
     /** The digits of an IBAN can look like a card. Once the whole text is certain to be one thing, they are not. */
     private fun withoutExplainedParts(source: TextSource, recognitions: List<Recognition>): List<Recognition> {
-        val isWholeTextCertain = recognitions.any { recognition -> recognition.isCertain && !recognition.isPart }
+        val isWholeTextCertain = recognitions.any { recognition ->
+            recognition.isCertain && !recognition.isPart && !recognition.hasOtherText
+        }
         // An excerpt has many texts, and one of them explains nothing about the others.
         if (source.isExcerpt || !isWholeTextCertain) return recognitions
-        return recognitions.filter { recognition -> recognition.isCertain || !recognition.isPart }
+        return recognitions.filter { recognition ->
+            !recognition.hasOtherText && (recognition.isCertain || !recognition.isPart)
+        }
     }
 
     /** A message can hold a card number as well as its code, and would show it. */
@@ -123,6 +127,7 @@ class TextCleaner(private val recognisers: List<Recogniser>, private val fallbac
                 SortCodeRecogniser(),
                 OneTimeCodeRecogniser(),
                 EmailRecogniser(),
+                LinkRecogniser(),
             ),
             fallback = PlainTextRecogniser(),
         )
