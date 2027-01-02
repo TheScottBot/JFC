@@ -1,9 +1,11 @@
 package fyi.punkdev.jfc
 
 import android.app.Activity
+import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
 import android.content.res.Configuration
+import android.net.Uri
 import android.os.Bundle
 import android.view.ContextThemeWrapper
 import android.view.View
@@ -23,7 +25,7 @@ import fyi.punkdev.jfc.cleaning.TextCleaner
 /**
  * A made up screen for test/phone.sh to swipe on. In the debug app only, and only adb may open it.
  * Takes screen texts split by a bar, a text to put on the clipboard, and whether to show a keyboard or the clipboard.
- * With a keyboard it can have a text typed already. It can also select a text for JFC to replace, or open what the tile opens.
+ * The clipboard can hold a web address in place of a text. With a keyboard it can have a text typed already. It can also select a text for JFC to replace, or open what the tile opens.
  */
 class InventedScreenActivity : Activity() {
     private val clipboard by lazy { getSystemService(ClipboardManager::class.java) }
@@ -33,6 +35,9 @@ class InventedScreenActivity : Activity() {
         super.onCreate(savedState)
         intent.getStringExtra("clipboard")?.let { text ->
             ClipboardDestination(clipboard).deliver(text, isSensitive = intent.hasExtra("sensitive"))
+        }
+        intent.getStringExtra("address")?.let { address ->
+            clipboard.setPrimaryClip(ClipData.newRawUri("", Uri.parse(address)))
         }
         for (line in intent.getStringExtra("texts").orEmpty().split("|")) {
             page.addView(TextView(this).apply { text = line })

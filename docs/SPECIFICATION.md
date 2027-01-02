@@ -550,6 +550,8 @@ invisible character in section 5.4.
 - Formatting alone counts as something to clean.
 - A clipboard that holds several texts is cleaned as one, with a line break between them.
   One that holds a file or an image has nothing to clean.
+- Some apps copy a link as a web address and not as text. One that starts with `http` or
+  `https` is cleaned like any other link, and the result is copied as text.
 - Text that is already clean still offers its other formats.
 
 **Phone numbers**

@@ -21,7 +21,9 @@ class ClipboardDestination(private val clipboard: ClipboardManager) : TextDestin
         original = clip
         isRead = true
         if (clip == null) return null
-        val texts = List(clip.itemCount) { index -> clip.getItemAt(index).text }
+        val texts = List(clip.itemCount) { index ->
+            clip.getItemAt(index).let { item -> ClipText.from(item.text, item.uri?.toString()) }
+        }
         // An image or a file has no text to clean. Undo still puts it back.
         if (texts.any { text -> text == null }) return null
         return ClipboardReading(
