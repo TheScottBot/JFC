@@ -1,7 +1,7 @@
 package fyi.punkdev.jfc.cleaning
 
 /**
- * Reads the ClearURLs file and applies it to a link. Its rules that block whole sites are ignored, and so are the
+ * Reads the ClearURLs file, and JFC's own additions to it, and applies them to a link. Its rules that block whole sites are ignored, and so are the
  * referral tags it lists. What no rule removes stays byte for byte.
  */
 class TrackingRules private constructor(private val sites: List<Site>) {
@@ -73,7 +73,8 @@ class TrackingRules private constructor(private val sites: List<Site>) {
     }
 
     companion object {
-        private const val FILE = "/clearurls/data.min.json"
+        // The second is laid out like the first, and holds what ClearURLs does not know yet.
+        private val files = listOf("/clearurls/data.min.json", "/tracking/extra.json")
         private const val MOST_STEPS = 50
         private const val MOST_ENCODINGS = 5
 
@@ -84,28 +85,30 @@ class TrackingRules private constructor(private val sites: List<Site>) {
         private val bareHost = Regex("[\\p{L}\\p{N}-]+(?:\\.[\\p{L}\\p{N}-]+)+(?=[/?#:]|$)")
         private val control = Regex("\\p{Cntrl}")
 
-        /** The copy inside the app. Read once, when the first link is cleaned. */
-        val bundled: TrackingRules by lazy {
-            val stream = checkNotNull(TrackingRules::class.java.getResourceAsStream(FILE)) { "no $FILE" }
-            from(stream.bufferedReader().use { reader -> reader.readText() })
+        /** The files inside the app. Read once, when the first link is cleaned. */
+        val bundled: TrackingRules by lazy { TrackingRules(files.flatMap { file -> sitesIn(textOf(file)) }) }
+
+        private fun textOf(file: String): String {
+            val stream = checkNotNull(TrackingRules::class.java.getResourceAsStream(file)) { "no $file" }
+            return stream.bufferedReader().use { reader -> reader.readText() }
         }
 
         /** Throws [IllegalArgumentException] when [file] is not laid out as the ClearURLs file is. */
-        fun from(file: String): TrackingRules {
+        fun from(file: String): TrackingRules = TrackingRules(sitesIn(file))
+
+        private fun sitesIn(file: String): List<Site> {
             val providers = (JsonReader.read(file) as? Map<*, *>)?.get("providers") as? Map<*, *>
             requireNotNull(providers) { "no providers" }
-            return TrackingRules(
-                providers.map { (name, provider) ->
-                    require(provider is Map<*, *>) { "$name is not an object" }
-                    Site(
-                        address = requireNotNull(provider["urlPattern"] as? String) { "$name has no address" },
-                        exceptions = provider.patterns("exceptions"),
-                        redirects = provider.patterns("redirections"),
-                        rawRules = provider.patterns("rawRules"),
-                        parameterRules = provider.patterns("rules"),
-                    )
-                },
-            )
+            return providers.map { (name, provider) ->
+                require(provider is Map<*, *>) { "$name is not an object" }
+                Site(
+                    address = requireNotNull(provider["urlPattern"] as? String) { "$name has no address" },
+                    exceptions = provider.patterns("exceptions"),
+                    redirects = provider.patterns("redirections"),
+                    rawRules = provider.patterns("rawRules"),
+                    parameterRules = provider.patterns("rules"),
+                )
+            }
         }
 
         private fun Map<*, *>.patterns(name: String): List<String> {

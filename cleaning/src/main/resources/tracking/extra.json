@@ -1,0 +1,11 @@
+{
+    "providers": {
+        "spotify.com": {
+            "urlPattern": "^https?:\\/\\/(?:[a-z0-9-]+\\.)*spotify\\.com(?:[\\/?#:]|$)",
+            "rules": ["sci", "pi", "dlsi", "sp_cid"],
+            "rawRules": [],
+            "exceptions": [],
+            "redirections": []
+        }
+    }
+}

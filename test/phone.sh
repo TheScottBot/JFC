@@ -146,6 +146,11 @@ invent "--es texts 'No number here' --es clipboard 'See https://example.com/?utm
 swipe; hold; expect "the tracking goes from a link" "Link, from the clipboard" "See https://example.com/ now" "Only the link"
 close; invent "--ez paste true"; expect "the text around a link stays" "Pasted: See https://example.com/ now."
 
+spotify=https://open.spotify.com/track/abc
+invent "--es texts 'No number here' --es clipboard '$spotify?si=x&utm_source=copy-link&sci=spotify%3Acard-config%3Ax'"
+swipe; hold; expect "a Spotify link is cleaned" "Link, from the clipboard" "$spotify&#10;Only the link"
+close; invent "--ez paste true"; expect "only the Spotify link is copied" "Pasted: $spotify."
+
 invent "--es texts 'No number here' --es clipboard '£1,234.50'"
 swipe; hold; expect "a price is cleaned" "Price, from the clipboard" "1234.50" "With a comma"
 close; invent "--ez paste true"; expect "only the number is copied" "Pasted: 1234.50."

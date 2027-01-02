@@ -106,7 +106,7 @@ Phone number rules come from Google's
 and email addresses from
 [Commons Validator](https://github.com/apache/commons-validator), both under Apache 2.0.
 Links are cleaned with the [ClearURLs](https://github.com/ClearURLs/Rules) rules, under
-LGPL 3.0. The colours are the
+LGPL 3.0, and a few of JFC's own. The colours are the
 [Thyme theme](https://github.com/punkdev-fyi/thyme-theme), release 1.1.0.
 
 ## Licence

@@ -26,6 +26,24 @@ class TrackingRulesTest {
         LinkCase("a fragment of tracking alone", "https://example.com/#utm_source=x", "https://example.com/"),
         LinkCase("a rule of one site", "https://www.youtube.com/watch?v=abc&feature=share", "https://www.youtube.com/watch?v=abc"),
         LinkCase(
+            "a Spotify link as its app copies it",
+            "https://open.spotify.com/track/abc?si=x-y_z&utm_source=copy-link&sci=spotify%3Acard-config%3Aabc",
+            "https://open.spotify.com/track/abc",
+        ),
+        LinkCase(
+            "every name JFC adds for Spotify",
+            "https://open.spotify.com/track/abc?pi=x&dlsi=x&sp_cid=x&sci=x",
+            "https://open.spotify.com/track/abc",
+        ),
+        LinkCase(
+            "what a Spotify link needs stays",
+            "https://open.spotify.com/episode/abc?si=x&t=90&sci=x&pt=y",
+            "https://open.spotify.com/episode/abc?t=90&pt=y",
+        ),
+        unchanged("the names JFC adds for Spotify, on another site", "https://example.com/?sci=x&pi=3&dlsi=x&sp_cid=x"),
+        unchanged("a site that only looks like Spotify", "https://open.spotify.com.example.com/?sci=x"),
+        unchanged("a site that only ends like Spotify", "https://notspotify.com/?sci=x"),
+        LinkCase(
             "tracking in the path",
             "https://www.amazon.co.uk/Thing/dp/B000000000/ref=sr_1_1?keywords=a&a=1",
             "https://www.amazon.co.uk/Thing/dp/B000000000?a=1",

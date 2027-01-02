@@ -57,9 +57,9 @@ unzip -l "$apk" | grep -q 'com/google/i18n/phonenumbers/data/PhoneNumberMetadata
     { echo "FAILED: the phone number rules are in the app" >&2; exit 1; }
 count=$((count + 1))
 
-# The link rules are an exact copy, and their licence has to travel with them.
-for file in data.min.json LICENSE; do
-    unzip -p "$apk" "clearurls/$file" | cmp -s - "$here/cleaning/src/main/resources/clearurls/$file" ||
+# The ClearURLs rules are an exact copy, and their licence has to travel with them. JFC adds a few of its own.
+for file in clearurls/data.min.json clearurls/LICENSE tracking/extra.json; do
+    unzip -p "$apk" "$file" | cmp -s - "$here/cleaning/src/main/resources/$file" ||
         { echo "FAILED: $file of the link rules is in the app unchanged" >&2; exit 1; }
     count=$((count + 1))
 done

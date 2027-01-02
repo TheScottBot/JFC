@@ -606,6 +606,14 @@ Adds to section 5.3.
 - A redirect is unwrapped only to another web link. The encoding the redirect added is
   undone, and any that belongs to the target stays.
 - A name alone after the hash is a place on the page, so it stays.
+- JFC adds rules of its own for tracking that the ClearURLs rules do not know yet. They
+  are kept in a separate file, so the ClearURLs copy stays exact, and they only ever
+  remove the names they list. Everything else about a link is treated as above.
+
+| Site | Also removed | Kept, as an example |
+|---|---|---|
+| `spotify.com` and every site under it | `sci`, `pi`, `dlsi` and `sp_cid` | `t`, the place to start playing from, and `pt`, an invitation to a playlist |
+
 - With several links in one text, all are cleaned. Link only gives each once, one per
   line.
 - The plain text settings apply to the text around a link, and never to the link.
