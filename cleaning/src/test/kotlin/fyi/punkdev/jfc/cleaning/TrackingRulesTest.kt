@@ -103,6 +103,59 @@ class TrackingRulesTest {
         }
     }
 
+    private class SharedLink(val app: String, val kept: String, vararg val tracking: String)
+
+    /** Each of JFC's own rules, on a link that also holds something it has to keep. */
+    @TestFactory
+    fun `what an app adds on sharing goes, and the rest stays`(): List<DynamicTest> = listOf(
+        SharedLink("Instagram", "https://www.instagram.com/p/abc/?img_index=2", "igsi", "stkn", "srtk", "mdxt", "ndid", "ig_rid",
+            "dlrf", "psln", "cplk", "rpxt", "obrf", "xtok", "exln", "vrfl", "click_source"),
+        SharedLink("Threads", "https://www.threads.com/@a/post/abc?a=1", "xmt", "igshid", "stkn"),
+        SharedLink("Threads, old address", "https://www.threads.net/@a/post/abc?a=1", "xmt", "igshid", "stkn"),
+        SharedLink("TikTok", "https://www.tiktok.com/@a/video/1?lang=en", "is_from_webapp", "sender_device", "web_id", "sec_uid",
+            "sec_user_id", "share_app_id", "share_author_id", "share_item_id", "share_link_id", "share_region",
+            "social_share_type", "ug_btm", "trackParams", "tt_from", "embed_source", "enter_method", "refer", "referer_url",
+            "referer_video_id"),
+        SharedLink("LinkedIn", "https://www.linkedin.com/posts/abc?a=1", "rcm", "midToken", "midSig", "trkEmail", "original_referer"),
+        SharedLink("SoundCloud", "https://soundcloud.com/a/b?in=a/sets/c", "si"),
+        SharedLink("Reddit", "https://www.reddit.com/r/a/comments/1/b/c/?context=3", "ref"),
+        SharedLink("Snapchat", "https://www.snapchat.com/spotlight/abc?locale=en-GB", "share_id"),
+        SharedLink("eBay", "https://www.ebay.co.uk/itm/1?var=2", "mkcid", "mkevt", "mkrid", "ssspo", "sssrc", "ssuid", "itmmeta",
+            "itmprp", "amdata"),
+        SharedLink("an eBay referral", "https://www.ebay.com/itm/1?mkcid=1&mkevt=1&mkrid=2&campid=3", "ssspo", "itmmeta"),
+        SharedLink("Etsy", "https://www.etsy.com/uk/listing/1/a?variation0=2", "ref"),
+        SharedLink("Temu", "https://www.temu.com/a.html?goods_id=1&sku_id=2", "from_share", "refer_source", "refer_page_id",
+            "refer_share_suin", "_oak_page_source", "_x_sessn_id"),
+        SharedLink("AliExpress", "https://www.aliexpress.com/item/1.html?aff_fcid=1", "pdp_npi", "pvid", "algo_exp_id",
+            "curPageLogUid", "utparam", "utparam-url"),
+        SharedLink("Apple Music", "https://music.apple.com/gb/album/a/1?i=2&at=3", "itsct", "itscg"),
+        SharedLink("Netflix", "https://www.netflix.com/title/1?a=1", "trkid"),
+        SharedLink("Google Maps", "https://www.google.co.uk/maps/place/a/@1,2,3z?entry=ttu", "g_ep", "g_st"),
+        SharedLink("Google Maps, short", "https://maps.app.goo.gl/abc?a=1", "g_st"),
+        SharedLink("BBC", "https://www.bbc.co.uk/news/articles/a?page=2", "xtor", "ocid", "ns_campaign", "ns_fee", "ns_linkname",
+            "ns_mchannel", "ns_source", "at_medium", "at_bbc_team"),
+    ).map { shared ->
+        DynamicTest.dynamicTest(shared.app) {
+            for (name in shared.tracking) assertEquals(shared.kept, rules.cleaned("${shared.kept}&$name=x"), name)
+            assertEquals(shared.kept, rules.cleaned(shared.kept), "nothing else goes")
+            val elsewhere = "https://example.com/?a=1" + shared.tracking.joinToString("") { name -> "&$name=x" }
+            assertEquals(elsewhere, rules.cleaned(elsewhere), "another site may need the same name")
+        }
+    }
+
+    @Test
+    fun `a link to a post on X needs nothing after its address`() {
+        for (post in listOf("https://x.com/a/status/1", "https://twitter.com/a/status/1/photo/1", "https://mobile.x.com/i/web/status/1")) {
+            for (tracking in listOf("s=20&t=x", "a=x&s=20", "EC=x&s=20", "s=46&wN=x", "a_name_of_tomorrow=x")) {
+                assertEquals(post, rules.cleaned("$post?$tracking"))
+            }
+        }
+        for (other in listOf("https://x.com/search?q=a&f=live", "https://x.com/intent/post?text=a", "https://notx.com/a/status/1?a=1",
+            "https://x.com.example.com/a/status/1?a=1", "https://example.com/?u=https://x.com/a/status/1")) {
+            assertEquals(other, rules.cleaned(other))
+        }
+    }
+
     @Test
     fun `a file that is not as expected is refused, not read in part`() {
         for (file in listOf("", "{}", "[]", """{"providers":{"a":{}}}""", """{"providers":{}} x""", """{"providers":{"a":1}}""")) {

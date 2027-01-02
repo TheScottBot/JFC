@@ -1,8 +1,225 @@
 {
     "providers": {
-        "spotify.com": {
+        "spotify": {
             "urlPattern": "^https?:\\/\\/(?:[a-z0-9-]+\\.)*spotify\\.com(?:[\\/?#:]|$)",
-            "rules": ["sci", "pi", "dlsi", "sp_cid"],
+            "rules": [
+                "sci",
+                "pi",
+                "dlsi",
+                "sp_cid"
+            ],
+            "rawRules": [],
+            "exceptions": [],
+            "redirections": []
+        },
+        "x post": {
+            "urlPattern": "^https?:\\/\\/(?:[a-z0-9-]+\\.)*(?:x|twitter)\\.com\\/(?:[^\\/?#]+\\/)+status(?:es)?\\/[0-9]+",
+            "rules": [
+                ".+"
+            ],
+            "rawRules": [],
+            "exceptions": [],
+            "redirections": []
+        },
+        "instagram": {
+            "urlPattern": "^https?:\\/\\/(?:[a-z0-9-]+\\.)*instagram\\.com(?:[\\/?#:]|$)",
+            "rules": [
+                "igsi",
+                "stkn",
+                "srtk",
+                "mdxt",
+                "ndid",
+                "ig_rid",
+                "dlrf",
+                "psln",
+                "cplk",
+                "rpxt",
+                "obrf",
+                "xtok",
+                "exln",
+                "vrfl",
+                "click_source"
+            ],
+            "rawRules": [],
+            "exceptions": [],
+            "redirections": []
+        },
+        "threads": {
+            "urlPattern": "^https?:\\/\\/(?:[a-z0-9-]+\\.)*threads\\.(?:com|net)(?:[\\/?#:]|$)",
+            "rules": [
+                "xmt",
+                "igshid",
+                "stkn"
+            ],
+            "rawRules": [],
+            "exceptions": [],
+            "redirections": []
+        },
+        "tiktok": {
+            "urlPattern": "^https?:\\/\\/(?:[a-z0-9-]+\\.)*tiktok\\.com(?:[\\/?#:]|$)",
+            "rules": [
+                "is_from_webapp",
+                "sender_device",
+                "web_id",
+                "sec_uid",
+                "sec_user_id",
+                "share_app_id",
+                "share_author_id",
+                "share_item_id",
+                "share_link_id",
+                "share_region",
+                "social_share_type",
+                "ug_btm",
+                "trackParams",
+                "tt_from",
+                "embed_source",
+                "enter_method",
+                "refer",
+                "referer_url",
+                "referer_video_id"
+            ],
+            "rawRules": [],
+            "exceptions": [],
+            "redirections": []
+        },
+        "linkedin": {
+            "urlPattern": "^https?:\\/\\/(?:[a-z0-9-]+\\.)*linkedin\\.com(?:[\\/?#:]|$)",
+            "rules": [
+                "rcm",
+                "midToken",
+                "midSig",
+                "trkEmail",
+                "original_referer"
+            ],
+            "rawRules": [],
+            "exceptions": [],
+            "redirections": []
+        },
+        "soundcloud": {
+            "urlPattern": "^https?:\\/\\/(?:[a-z0-9-]+\\.)*soundcloud\\.com(?:[\\/?#:]|$)",
+            "rules": [
+                "si"
+            ],
+            "rawRules": [],
+            "exceptions": [],
+            "redirections": []
+        },
+        "reddit": {
+            "urlPattern": "^https?:\\/\\/(?:[a-z0-9-]+\\.)*reddit\\.com(?:[\\/?#:]|$)",
+            "rules": [
+                "ref"
+            ],
+            "rawRules": [],
+            "exceptions": [],
+            "redirections": []
+        },
+        "snapchat": {
+            "urlPattern": "^https?:\\/\\/(?:[a-z0-9-]+\\.)*snapchat\\.com(?:[\\/?#:]|$)",
+            "rules": [
+                "share_id"
+            ],
+            "rawRules": [],
+            "exceptions": [],
+            "redirections": []
+        },
+        "ebay": {
+            "urlPattern": "^https?:\\/\\/(?:[a-z0-9-]+\\.)*ebay(?:\\.[a-z]{2,3}){1,2}(?:[\\/?#:]|$)",
+            "rules": [
+                "ssspo",
+                "sssrc",
+                "ssuid",
+                "itmmeta",
+                "itmprp",
+                "amdata"
+            ],
+            "rawRules": [],
+            "exceptions": [],
+            "redirections": []
+        },
+        "ebay without a referral": {
+            "urlPattern": "^https?:\\/\\/(?:[a-z0-9-]+\\.)*ebay(?:\\.[a-z]{2,3}){1,2}(?:[\\/?#:]|$)",
+            "rules": [
+                "mkcid",
+                "mkevt",
+                "mkrid"
+            ],
+            "rawRules": [],
+            "exceptions": [
+                "[?&]campid="
+            ],
+            "redirections": []
+        },
+        "etsy": {
+            "urlPattern": "^https?:\\/\\/(?:[a-z0-9-]+\\.)*etsy\\.com(?:[\\/?#:]|$)",
+            "rules": [
+                "ref"
+            ],
+            "rawRules": [],
+            "exceptions": [],
+            "redirections": []
+        },
+        "temu": {
+            "urlPattern": "^https?:\\/\\/(?:[a-z0-9-]+\\.)*temu\\.com(?:[\\/?#:]|$)",
+            "rules": [
+                "from_share",
+                "refer_source",
+                "refer_(?:page|share)_.+",
+                "_(?:oak|x)_.+"
+            ],
+            "rawRules": [],
+            "exceptions": [],
+            "redirections": []
+        },
+        "aliexpress": {
+            "urlPattern": "^https?:\\/\\/(?:[a-z0-9-]+\\.)*aliexpress(?:\\.[a-z]{2,3}){1,2}(?:[\\/?#:]|$)",
+            "rules": [
+                "pdp_npi",
+                "pvid",
+                "algo_exp_id",
+                "curPageLogUid",
+                "utparam(?:-url)?"
+            ],
+            "rawRules": [],
+            "exceptions": [],
+            "redirections": []
+        },
+        "apple music": {
+            "urlPattern": "^https?:\\/\\/(?:[a-z0-9-]+\\.)*music\\.apple\\.com(?:[\\/?#:]|$)",
+            "rules": [
+                "itsct",
+                "itscg"
+            ],
+            "rawRules": [],
+            "exceptions": [],
+            "redirections": []
+        },
+        "netflix": {
+            "urlPattern": "^https?:\\/\\/(?:[a-z0-9-]+\\.)*netflix\\.com(?:[\\/?#:]|$)",
+            "rules": [
+                "trkid"
+            ],
+            "rawRules": [],
+            "exceptions": [],
+            "redirections": []
+        },
+        "google maps": {
+            "urlPattern": "^https?:\\/\\/(?:[a-z0-9-]+\\.)*(?:google(?:\\.[a-z]{2,3}){1,2}\\/maps|maps\\.google(?:\\.[a-z]{2,3}){1,2}|maps\\.app\\.goo\\.gl)(?:[\\/?#:]|$)",
+            "rules": [
+                "g_ep",
+                "g_st"
+            ],
+            "rawRules": [],
+            "exceptions": [],
+            "redirections": []
+        },
+        "bbc": {
+            "urlPattern": "^https?:\\/\\/(?:[a-z0-9-]+\\.)*bbc\\.(?:com|co\\.uk)(?:[\\/?#:]|$)",
+            "rules": [
+                "xtor",
+                "ocid",
+                "ns_(?:campaign|fee|linkname|mchannel|source)",
+                "at_.+"
+            ],
             "rawRules": [],
             "exceptions": [],
             "redirections": []

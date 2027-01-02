@@ -610,11 +610,33 @@ Adds to section 5.3.
 - A name alone after the hash is a place on the page, so it stays.
 - JFC adds rules of its own for tracking that the ClearURLs rules do not know yet. They
   are kept in a separate file, so the ClearURLs copy stays exact, and they only ever
-  remove the names they list. Everything else about a link is treated as above.
+  remove what is listed here. Everything else about a link is treated as above.
 
 | Site | Also removed | Kept, as an example |
 |---|---|---|
-| `spotify.com` and every site under it | `sci`, `pi`, `dlsi` and `sp_cid` | `t`, the place to start playing from, and `pt`, an invitation to a playlist |
+| Spotify | `sci`, `pi`, `dlsi`, `sp_cid` | `t`, the place to start playing from, and `pt`, an invitation to a playlist |
+| X and Twitter, on a link to a post | Everything after the question mark | The address of the post, which is all it needs |
+| Instagram | `igsi`, `stkn`, `srtk`, `mdxt`, `ndid`, `ig_rid`, `dlrf`, `psln`, `cplk`, `rpxt`, `obrf`, `xtok`, `exln`, `vrfl`, `click_source` | `img_index`, the picture to show |
+| Threads | `xmt`, `igshid`, `stkn` | |
+| TikTok | `is_from_webapp`, `sender_device`, `web_id`, `sec_uid`, `sec_user_id`, `share_app_id`, `share_author_id`, `share_item_id`, `share_link_id`, `share_region`, `social_share_type`, `ug_btm`, `trackParams`, `tt_from`, `embed_source`, `enter_method`, `refer`, `referer_url`, `referer_video_id` | `lang` |
+| LinkedIn | `rcm`, `midToken`, `midSig`, `trkEmail`, `original_referer` | |
+| SoundCloud | `si` | `in`, the playlist it is played from |
+| Reddit | `ref` | `context`, how much of a conversation to show |
+| Snapchat | `share_id` | `locale` |
+| eBay | `ssspo`, `sssrc`, `ssuid`, `itmmeta`, `itmprp`, `amdata`, and, where there is no `campid`, `mkcid`, `mkevt` and `mkrid` | `var`, the colour or size, and `campid`, which is a referral |
+| Etsy | `ref` | `variation0`, the colour or size |
+| Temu | `from_share`, `refer_source`, and every name that starts with `refer_page_`, `refer_share_`, `_oak_` or `_x_` | `goods_id` and `sku_id` |
+| AliExpress | `pdp_npi`, `pvid`, `algo_exp_id`, `curPageLogUid`, `utparam`, `utparam-url` | Names that start with `aff_`, which are referrals |
+| Apple Music | `itsct`, `itscg` | `i`, the song, and `at`, which is a referral |
+| Netflix | `trkid` | |
+| Google Maps | `g_ep`, `g_st` | |
+| BBC | `xtor`, `ocid`, `ns_campaign`, `ns_fee`, `ns_linkname`, `ns_mchannel`, `ns_source`, and every name that starts with `at_` | |
+
+- A rule covers a site and every site under it, in each country the site has an address of
+  its own.
+- X changes the name of its tracking from one share to the next, so a list of names would
+  always be behind.
+- A name is listed only where a published list or report says that it is tracking.
 
 - With several links in one text, all are cleaned. Link only gives each once, one per
   line.

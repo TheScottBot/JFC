@@ -151,6 +151,9 @@ invent "--es texts 'No number here' --es clipboard '$spotify?si=x&utm_source=cop
 swipe; hold; expect "a Spotify link is cleaned" "Link, from the clipboard" "$spotify&#10;Only the link"
 close; invent "--ez paste true"; expect "only the Spotify link is copied" "Pasted: $spotify."
 
+invent "--es texts 'No number here' --es clipboard 'https://x.com/a/status/1?EC=x&s=20'"
+swipe; hold; expect "a link to a post on X is cleaned" "Link, from the clipboard" "https://x.com/a/status/1&#10;Only the link"; close
+
 invent "--es texts 'No number here' --es address '$spotify?si=x'"
 swipe; hold; expect "a link copied as a web address is cleaned" "Link, from the clipboard" "$spotify&#10;Only the link"
 press Undo; hold; expect "Undo works for a web address" "The clipboard is back as it was"; close
